@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  AbsoluteFill, Audio, Img, OffthreadVideo, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing,
+  AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing,
 } from 'remotion';
 import {cor, fonte} from './marca';
 import E from './edicao.json';
@@ -27,20 +27,31 @@ const janela = (t: number, a: number, b: number, fade = 0.25) =>
   interpolate(t, [a - fade, a, b, b + fade], [0, 1, 1, 0], clamp);
 const mola = (t: number, a: number, damping = 12) => spring({frame: Math.round((t - a) * FPS), fps: FPS, config: {damping, mass: 0.6}});
 
-/* ---------- vídeo com punch-ins a cada corte ---------- */
+const DESTAQUES = new Set(['fórmula', '1', 'lella', 'ligeira', 'lombardi', 'romã', 'atômica', 'palco', 'bicicleta', 'plateia', 'gratuitas', 'escolas',
+  'teatros', 'cultura', 'apresenta', 'parceria', 'apoiar', 'corrida', 'pilotos', 'prêmio', 'história']);
+const limpa = (s: string) => s.toLowerCase().replace(/[^\p{L}\d]/gu, '');
+
+/* ---------- vídeo: zoom diferente a cada corte, punch-in na entrada e pulso nas palavras-chave ---------- */
+const NIVEIS = [1.0, 1.2, 1.08, 1.3, 1.04, 1.16];
 const Base: React.FC = () => {
   const t = useT();
   const i = Math.max(0, E.cortes.findIndex((c, k) => t >= c.ini && (k === E.cortes.length - 1 || t < E.cortes[k + 1].ini)));
   const c = E.cortes[i];
-  const p = (t - c.ini) / c.dur;
-  const perto = i % 3 === 1 ? 1.16 : i % 3 === 2 ? 1.07 : 1.0;
-  const escala = perto + p * 0.035 + (t > FIM_FALA ? 0 : 0);
-  const dx = i % 2 ? 14 : -14;
-  const flash = interpolate(t - c.ini, [0, 0.1], [i === 0 ? 0 : 0.28, 0], clamp);
+  const dt = t - c.ini;
+  const p = Math.min(1, dt / c.dur);
+  const alvo = NIVEIS[i % NIVEIS.length];
+  const entrada = i === 0 ? 0 : interpolate(dt, [0, 0.2], [0.12, 0], {...clamp, easing: Easing.out(Easing.cubic)});
+  // pulso curto quando entra uma palavra de destaque
+  const kw = PAL.filter((w) => DESTAQUES.has(limpa(w[2])) && w[0] <= t && t - w[0] < 0.35).pop();
+  const pulso = kw ? Math.sin(((t - kw[0]) / 0.35) * Math.PI) * 0.035 : 0;
+  const escala = alvo + entrada + pulso + p * 0.04;
+  const dx = (i % 2 ? 1 : -1) * 18 * p;
+  const rot = i === 0 ? 0 : interpolate(dt, [0, 0.2], [(i % 2 ? 1.2 : -1.2), 0], clamp);
+  const flash = i % 4 === 3 ? interpolate(dt, [0, 0.08], [0.3, 0], clamp) : 0;
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: cor.vinho}}>
       <OffthreadVideo src={staticFile('edicao/base.mp4')} muted
-        style={{width: 1080, height: 1920, transform: `scale(${escala}) translateX(${dx * p}px)`, transformOrigin: '50% 38%'}} />
+        style={{width: 1080, height: 1920, transform: `scale(${escala}) translateX(${dx}px) rotate(${rot}deg)`, transformOrigin: '50% 34%'}} />
       <AbsoluteFill style={{background: cor.branco, opacity: flash}} />
     </AbsoluteFill>
   );
@@ -368,9 +379,6 @@ const Final: React.FC = () => {
 };
 
 /* ---------- legendas palavra por palavra ---------- */
-const DESTAQUES = new Set(['fórmula', '1', 'lella', 'ligeira', 'lombardi', 'romã', 'atômica', 'palco', 'bicicleta', 'plateia', 'gratuitas', 'escolas',
-  'teatros', 'cultura', 'apresenta', 'parceria', 'apoiar', 'corrida', 'pilotos', 'prêmio', 'história']);
-const limpa = (s: string) => s.toLowerCase().replace(/[^\p{L}\d]/gu, '');
 // blocos de até 3 palavras, quebrando na pontuação
 const BLOCOS: Palavra[][] = (() => {
   const out: Palavra[][] = []; let cur: Palavra[] = [];
@@ -406,6 +414,29 @@ const Legendas: React.FC = () => {
   );
 };
 
+// efeitos sonoros: cortes, entradas de elementos e toques
+const SFX: [number, string, number][] = (() => {
+  const l: [number, string, number][] = [];
+  E.cortes.slice(1).forEach((c, k) => l.push([c.ini - 0.04, k % 3 === 2 ? 'clique' : 'swoosh', k % 3 === 2 ? 0.35 : 0.22]));
+  const tf = quando('fórmula', 0);
+  for (let k = 0; k < 5; k++) l.push([0.4 + ((tf - 0.8) * k) / 5, 'bip', 0.22]);
+  l.push([tf, 'largada', 0.3], [tf, 'boom', 0.45]);
+  l.push([quando('romã') - 0.1, 'bolha', 0.4]);
+  l.push([quando('lella', 1) - 0.1, 'whoosh', 0.35], [quando('lella', 1) + 0.25, 'clique', 0.35]);
+  l.push([quando('prêmio') + 0.55, 'whoosh', 0.45]);
+  l.push([quando('menina') - 0.3, 'sino', 0.3], [quando('bicicleta'), 'sino', 0.25]);
+  l.push([quando('plateia') - 0.6, 'swoosh', 0.3]);
+  ['criança', 'avô', 'amiga'].forEach((w) => l.push([quando(w), 'bolha', 0.4]));
+  l.push([quando('público'), 'pop', 0.35]);
+  l.push([quando('sessões') - 0.1, 'moeda', 0.35], [quando('teatros'), 'bolha', 0.35], [quando('escolas'), 'bolha', 0.35]);
+  ['empresas', 'festivais', 'mostras'].forEach((w) => l.push([quando(w), 'clique', 0.4]));
+  l.push([quando('apresenta') - 0.05, 'boom', 0.55], [quando('apresenta') - 0.05, 'impacto', 0.3]);
+  l.push([quando('mandar') - 0.2, 'bolha', 0.4]);
+  l.push([quando('apoiar', 99) - 0.2, 'pop', 0.4], [quando('como', 99), 'clique', 0.45]);
+  l.push([FIM_FALA + 0.05, 'fecho', 0.45]);
+  return l;
+})();
+
 export const Edicao: React.FC = () => (
   <AbsoluteFill style={{background: cor.vinho}}>
     <Base />
@@ -426,5 +457,10 @@ export const Edicao: React.FC = () => (
     <Legendas />
     <Final />
     <Audio src={staticFile('edicao/voz.wav')} />
+    {SFX.map(([tt, nome, vol], k) => (
+      <Sequence key={k} from={Math.max(0, Math.round(tt * FPS))} durationInFrames={60}>
+        <Audio src={staticFile(`sfx/${nome}.wav`)} volume={vol} />
+      </Sequence>
+    ))}
   </AbsoluteFill>
 );

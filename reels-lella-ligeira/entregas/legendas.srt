@@ -1,59 +1,71 @@
 1
-00:00:00,200 --> 00:00:03,600
-Como apoiar a cultura brasileira sem gastar R$1 a mais?
+00:00:00,000 --> 00:00:02,570
+Como apoiar a cultura brasileira sem gastar um real?
 
 2
-00:00:04,000 --> 00:00:07,400
+00:00:02,880 --> 00:00:05,150
 Pela Lei Rouanet, parte do Imposto de Renda
 
 3
-00:00:07,400 --> 00:00:11,000
+00:00:05,290 --> 00:00:10,510
 que você ou sua empresa já deve pode financiar um projeto cultural.
 
 4
-00:00:11,000 --> 00:00:14,600
+00:00:10,770 --> 00:00:13,900
 Se você tem imposto devido e faz a declaração completa,
 
 5
-00:00:14,600 --> 00:00:19,000
-pode destinar até 6% desse imposto, doando até 31 de dezembro.
+00:00:13,900 --> 00:00:16,780
+pode destinar até 6% desse imposto.
 
 6
-00:00:19,000 --> 00:00:23,000
+00:00:17,320 --> 00:00:19,900
 Pra empresas tributadas pelo Lucro Real,
 
 7
-00:00:23,000 --> 00:00:27,000
+00:00:19,900 --> 00:00:22,930
 o limite é de até 4% do Imposto de Renda da empresa.
 
 8
-00:00:27,000 --> 00:00:30,600
-Funciona assim. Você destina R$100 a um projeto com dedução integral.
+00:00:23,520 --> 00:00:24,170
+Funciona assim.
 
 9
-00:00:30,600 --> 00:00:35,600
-Se estiver dentro do seu limite, abate esses mesmos R$100 do imposto.
+00:00:24,350 --> 00:00:27,610
+Você destina R$100 a um projeto com dedução integral.
 
 10
-00:00:35,600 --> 00:00:41,000
-O repasse vem primeiro. O abatimento vem depois, na declaração.
+00:00:27,990 --> 00:00:29,400
+Se estiver dentro do seu limite,
 
 11
-00:00:41,000 --> 00:00:44,800
-Na Romã Atômica, a gente quer levar Lella Ligeira,
+00:00:29,840 --> 00:00:32,080
+abate esses mesmos R$100 do imposto.
 
 12
-00:00:44,800 --> 00:00:48,000
-espetáculo sobre a piloto Lella Lombardi,
+00:00:32,500 --> 00:00:33,570
+O repasse vem primeiro.
 
 13
-00:00:48,000 --> 00:00:51,000
-a teatros e escolas com sessões gratuitas.
+00:00:33,900 --> 00:00:35,270
+O abatimento vem depois.
 
 14
-00:00:51,000 --> 00:00:55,000
-Manda este vídeo pra quem cuida do Imposto de Renda na sua casa ou na empresa.
+00:00:35,810 --> 00:00:38,220
+Na Romã Atômica, a gente quer levar Lella Ligeira,
 
 15
-00:00:55,000 --> 00:00:59,600
+00:00:38,290 --> 00:00:42,580
+espetáculo sobre a piloto Lella Lombardi,
+
+16
+00:00:42,770 --> 00:00:45,000
+a teatros e escolas com sessões gratuitas.
+
+17
+00:00:45,590 --> 00:00:49,070
+Manda este vídeo pra quem cuida do Imposto de Renda na sua casa ou na empresa.
+
+18
+00:00:49,380 --> 00:00:54,120
 E pra saber como apoiar Lella Ligeira, o formulário tá na bio.

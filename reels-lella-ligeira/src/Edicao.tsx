@@ -1,0 +1,430 @@
+import React from 'react';
+import {
+  AbsoluteFill, Audio, Img, OffthreadVideo, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig, Easing,
+} from 'remotion';
+import {cor, fonte} from './marca';
+import E from './edicao.json';
+
+// Preencha com o e-mail que deve aparecer na tela. Vazio = aparece um aviso de "e-mail pendente".
+export const EMAIL = '';
+
+const FPS = 30;
+const FIM_FALA = E.duracao;
+export const DURACAO_EDICAO = Math.round((FIM_FALA + 2.4) * FPS);
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const ease = Easing.bezier(0.33, 0, 0.2, 1);
+type Palavra = [number, number, string];
+const PAL = E.palavras as Palavra[];
+
+// instante (s) da n-ésima ocorrência de uma palavra
+const quando = (txt: string, n = 0) => {
+  const hits = PAL.filter((p) => p[2].toLowerCase().replace(/[^\p{L}\d-]/gu, '') === txt.toLowerCase());
+  return hits[Math.min(n, hits.length - 1)]?.[0] ?? 0;
+};
+
+const useT = () => useCurrentFrame() / FPS;
+const janela = (t: number, a: number, b: number, fade = 0.25) =>
+  interpolate(t, [a - fade, a, b, b + fade], [0, 1, 1, 0], clamp);
+const mola = (t: number, a: number, damping = 12) => spring({frame: Math.round((t - a) * FPS), fps: FPS, config: {damping, mass: 0.6}});
+
+/* ---------- vídeo com punch-ins a cada corte ---------- */
+const Base: React.FC = () => {
+  const t = useT();
+  const i = Math.max(0, E.cortes.findIndex((c, k) => t >= c.ini && (k === E.cortes.length - 1 || t < E.cortes[k + 1].ini)));
+  const c = E.cortes[i];
+  const p = (t - c.ini) / c.dur;
+  const perto = i % 3 === 1 ? 1.16 : i % 3 === 2 ? 1.07 : 1.0;
+  const escala = perto + p * 0.035 + (t > FIM_FALA ? 0 : 0);
+  const dx = i % 2 ? 14 : -14;
+  const flash = interpolate(t - c.ini, [0, 0.1], [i === 0 ? 0 : 0.28, 0], clamp);
+  return (
+    <AbsoluteFill style={{overflow: 'hidden', background: cor.vinho}}>
+      <OffthreadVideo src={staticFile('edicao/base.mp4')} muted
+        style={{width: 1080, height: 1920, transform: `scale(${escala}) translateX(${dx * p}px)`, transformOrigin: '50% 38%'}} />
+      <AbsoluteFill style={{background: cor.branco, opacity: flash}} />
+    </AbsoluteFill>
+  );
+};
+
+/* ---------- grão de filme ---------- */
+const Grao: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.22, pointerEvents: 'none'}}>
+      <svg width={1080} height={1920}>
+        <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={f % 12} /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="100%" height="100%" filter="url(#g)" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/* ---------- HUD de corrida: progresso do vídeo como uma volta ---------- */
+const CarroMini: React.FC<{c?: string}> = ({c = cor.branco}) => (
+  <svg width={70} height={26} viewBox="0 0 520 190">
+    <rect x={18} y={22} width={92} height={18} rx={4} fill={c} />
+    <path d="M40 120 L58 84 L190 78 L232 52 L284 50 L300 78 L440 98 L506 120 L506 134 L40 134 Z" fill={c} />
+    <circle cx={110} cy={136} r={52} fill={cor.vinho} stroke={c} strokeWidth={14} />
+    <circle cx={430} cy={146} r={40} fill={cor.vinho} stroke={c} strokeWidth={14} />
+  </svg>
+);
+const HUD: React.FC = () => {
+  const t = useT();
+  const p = Math.min(1, t / FIM_FALA);
+  const volta = Math.min(5, 1 + Math.floor(p * 5));
+  const op = interpolate(t, [0.2, 0.6, FIM_FALA, FIM_FALA + 0.4], [0, 1, 1, 0], clamp);
+  return (
+    <div style={{position: 'absolute', left: 80, right: 160, top: 236, opacity: op, fontFamily: fonte, color: cor.branco}}>
+      <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 22, fontWeight: 800, letterSpacing: '0.12em',
+        textShadow: '0 2px 10px rgba(0,0,0,.35)'}}>
+        <span>LELLA LIGEIRA</span><span>VOLTA {volta}/5</span>
+      </div>
+      <div style={{position: 'relative', height: 6, marginTop: 12, background: 'rgba(255,255,255,.35)', borderRadius: 9}}>
+        <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: `${p * 100}%`, background: cor.rosa, borderRadius: 9}} />
+        <div style={{position: 'absolute', right: -6, top: -9, width: 24, height: 24,
+          background: `repeating-conic-gradient(${cor.branco} 0 25%, #111 0 50%) 0 0 / 12px 12px`, borderRadius: 3}} />
+        <div style={{position: 'absolute', left: `calc(${p * 100}% - 35px)`, top: -24}}><CarroMini /></div>
+      </div>
+    </div>
+  );
+};
+
+/* ---------- elementos de cena ---------- */
+const Pilula: React.FC<{bg: string; fg: string; size?: number; style?: React.CSSProperties; children: React.ReactNode}> = ({bg, fg, size = 40, style, children}) => (
+  <div style={{display: 'inline-flex', alignItems: 'center', gap: size * 0.35, background: bg, color: fg, borderRadius: 999,
+    padding: `${size * 0.32}px ${size * 0.75}px`, fontSize: size, fontWeight: 800, lineHeight: 1.1, fontFamily: fonte, ...style}}>{children}</div>
+);
+
+const Semaforo: React.FC = () => {
+  const t = useT();
+  const tf = quando('fórmula', 0);
+  const acesas = Math.floor(interpolate(t, [0.4, tf - 0.4], [0, 5.99], clamp));
+  const apagou = t >= tf;
+  const op = janela(t, 0.25, tf + 0.5, 0.3);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 330, display: 'flex', justifyContent: 'center', opacity: op}}>
+      <div style={{display: 'flex', gap: 16, padding: '18px 24px', background: 'rgba(42,13,24,.85)', borderRadius: 20, backdropFilter: 'blur(6px)'}}>
+        {Array.from({length: 5}).map((_, i) => (
+          <div key={i} style={{width: 74, height: 74, borderRadius: 999, background: !apagou && i < acesas ? '#ff3b4e' : '#3d1523',
+            boxShadow: !apagou && i < acesas ? '0 0 30px #ff3b4e' : 'none'}} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const AdesivoF1: React.FC<{em: number; ate: number; top: number}> = ({em, ate, top}) => {
+  const t = useT();
+  const m = mola(t, em, 9);
+  const op = janela(t, em, ate, 0.2);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', opacity: op}}>
+      <div style={{position: 'relative', transform: `translateX(${(1 - m) * -700}px) skewX(-10deg) rotate(-4deg)`}}>
+        {[0, 1, 2].map((k) => (
+          <div key={k} style={{position: 'absolute', left: -150 - k * 30, top: 30 + k * 30, width: 120, height: 8, background: cor.branco, borderRadius: 9, opacity: (1 - m) + 0.3}} />
+        ))}
+        <Pilula bg={cor.rosa} fg={cor.branco} size={88} style={{fontWeight: 900, fontStyle: 'italic', boxShadow: '0 16px 40px rgba(88,31,51,.45)'}}>
+          FÓRMULA 1
+        </Pilula>
+      </div>
+    </div>
+  );
+};
+
+const CartaoRoma: React.FC = () => {
+  const t = useT();
+  const a = quando('romã'), b = quando('ligeira', 0) + 0.9;
+  const m = mola(t, a - 0.1, 13);
+  return (
+    <div style={{position: 'absolute', left: 80, top: 1150, opacity: janela(t, a - 0.1, b, 0.25), transform: `translateX(${(1 - m) * -500}px)`}}>
+      <div style={{background: cor.branco, borderRadius: 12, padding: '22px 30px', display: 'flex', alignItems: 'center', gap: 24,
+        boxShadow: '0 16px 40px rgba(42,13,24,.35)'}}>
+        <Img src={staticFile('img/logo-rosa.svg')} style={{width: 190}} />
+        <div style={{fontFamily: fonte, color: cor.vinho, borderLeft: `3px solid ${cor.malva}`, paddingLeft: 24}}>
+          <div style={{fontSize: 22, fontWeight: 700, letterSpacing: '0.1em', color: cor.ameixa}}>ELENCO</div>
+          <div style={{fontSize: 38, fontWeight: 900, fontStyle: 'italic'}}>Lella Ligeira</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CartaoPiloto: React.FC = () => {
+  const t = useT();
+  const a = quando('lella', 1) - 0.1, b = quando('1', 1) + 0.9;
+  const m = mola(t, a, 13);
+  const linhas = interpolate(t, [a + 0.3, a + 0.9], [0, 1], clamp);
+  return (
+    <div style={{position: 'absolute', left: 80, right: 160, top: 320, opacity: janela(t, a, b, 0.2), transform: `translateY(${(1 - m) * -80}px)`}}>
+      <div style={{display: 'flex', borderRadius: 12, overflow: 'hidden', boxShadow: '0 20px 50px rgba(42,13,24,.45)'}}>
+        <div style={{width: 46, background: `repeating-conic-gradient(${cor.branco} 0 25%, #1a0a10 0 50%) 0 0 / 23px 23px`}} />
+        <div style={{flex: 1, background: cor.vinho, padding: '24px 30px', fontFamily: fonte, color: cor.branco}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
+            <div style={{fontSize: 22, fontWeight: 800, letterSpacing: '0.12em', background: cor.rosa, padding: '4px 12px', borderRadius: 6}}>ITA</div>
+            <div style={{fontSize: 22, fontWeight: 700, letterSpacing: '0.12em', color: cor.textoSuaveVinho}}>PILOTO · FÓRMULA 1</div>
+          </div>
+          <div style={{fontSize: 64, fontWeight: 900, fontStyle: 'italic', lineHeight: 1.05, marginTop: 10, letterSpacing: '-0.01em'}}>LELLA LOMBARDI</div>
+          <div style={{fontSize: 28, fontWeight: 600, marginTop: 8, opacity: linhas, color: cor.destaqueVinho}}>A única mulher a pontuar na F1</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// bandeira quadriculada atravessando a tela (transição)
+const Quadriculada: React.FC<{em: number}> = ({em}) => {
+  const t = useT();
+  const p = interpolate(t, [em, em + 0.55], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
+  if (p <= 0 || p >= 1) return null;
+  return (
+    <AbsoluteFill style={{overflow: 'hidden', pointerEvents: 'none'}}>
+      <div style={{position: 'absolute', top: -600, left: interpolate(p, [0, 1], [-1400, 1400]), width: 700, height: 3200, transform: 'rotate(18deg)',
+        background: `repeating-conic-gradient(${cor.branco} 0 25%, ${cor.vinho} 0 50%) 0 0 / 120px 120px`, boxShadow: '0 0 0 40px rgba(183,51,106,.9)'}} />
+    </AbsoluteFill>
+  );
+};
+
+const Bicicleta: React.FC = () => {
+  const t = useT();
+  const a = quando('menina') - 0.3, b = quando('bicicleta') + 0.9;
+  const p = interpolate(t, [a, b], [0, 1], clamp);
+  const giro = t * 600;
+  const roda = (cx: number) => (
+    <g transform={`translate(${cx} 70) rotate(${giro})`}>
+      <circle r={52} fill="none" stroke={cor.branco} strokeWidth={8} />
+      {[0, 60, 120].map((g) => <line key={g} x1={-48} x2={48} stroke={cor.branco} strokeWidth={3} transform={`rotate(${g})`} />)}
+    </g>
+  );
+  return (
+    <div style={{position: 'absolute', top: 1170, left: interpolate(p, [0, 1], [-340, 1100]), opacity: janela(t, a, b, 0.2)}}>
+      <svg width={300} height={130} viewBox="0 0 300 130" style={{overflow: 'visible', filter: 'drop-shadow(0 6px 14px rgba(42,13,24,.5))'}}>
+        {roda(60)}{roda(240)}
+        <g fill="none" stroke={cor.branco} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M60 70 L120 10 L210 10 L240 70 M120 10 L150 70 L210 10 M150 70 L60 70 M110 -8 L140 -8 M210 10 L205 -12 L232 -16" />
+        </g>
+        <rect x={190} y={-40} width={70} height={40} rx={6} fill={cor.rosa} />
+      </svg>
+      <div style={{marginTop: 10, marginLeft: 60}}><Pilula bg={cor.rosa} fg={cor.branco} size={28}>entregas da família</Pilula></div>
+    </div>
+  );
+};
+
+// fileira de assentos da plateia que vai sendo ocupada
+const Plateia: React.FC = () => {
+  const t = useT();
+  const a = quando('plateia') - 0.6, b = quando('todo') + 0.9;
+  const tipos: [string, number][] = [['criança', quando('criança')], ['avô', quando('avô')], ['amiga', quando('amiga')]];
+  const cheia = interpolate(t, [quando('público') - 0.2, quando('todo')], [0, 1], clamp);
+  return (
+    <div style={{position: 'absolute', left: 80, right: 160, top: 1150, opacity: janela(t, a, b, 0.3)}}>
+      <div style={{display: 'flex', justifyContent: 'space-between'}}>
+        {Array.from({length: 7}).map((_, i) => {
+          const entra = mola(t, a + i * 0.08, 12);
+          const pessoa = tipos.find((_, k) => [1, 3, 5][k] === i);
+          const ocupada = (pessoa && t >= pessoa[1]) || cheia > i / 7;
+          const pop = pessoa ? mola(t, pessoa[1], 9) : 0;
+          return (
+            <div key={i} style={{position: 'relative', width: 96, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `translateY(${(1 - entra) * 120}px)`}}>
+              {pessoa && t >= pessoa[1] - 0.05 && (
+                <div style={{position: 'absolute', bottom: 130, transform: `scale(${pop})`, transformOrigin: 'bottom center', whiteSpace: 'nowrap'}}>
+                  <Pilula bg={cor.branco} fg={cor.vinho} size={26}>{pessoa[0]}</Pilula>
+                </div>
+              )}
+              <div style={{width: 54, height: 54, borderRadius: 999, background: ocupada ? cor.rosa : 'transparent', border: `5px solid ${cor.branco}`,
+                transform: `scale(${ocupada ? 1 : 0.85})`}} />
+              <div style={{width: 96, height: 60, marginTop: 6, borderRadius: '18px 18px 8px 8px', background: cor.vinho, border: `4px solid ${cor.vinhoSuave}`}} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const Ingresso: React.FC = () => {
+  const t = useT();
+  const a = quando('sessões') - 0.1, b = quando('também', 0) + 0.9;
+  const m = mola(t, a, 10);
+  const teatros = mola(t, quando('teatros'), 10), escolas = mola(t, quando('escolas'), 10);
+  return (
+    <div style={{position: 'absolute', left: 80, right: 160, top: 330, opacity: janela(t, a, b, 0.2)}}>
+      <div style={{transform: `rotate(${-4 + (1 - m) * -20}deg) scale(${m})`, transformOrigin: 'left center', display: 'inline-flex', background: cor.branco,
+        borderRadius: 12, boxShadow: '0 20px 50px rgba(42,13,24,.45)', fontFamily: fonte}}>
+        <div style={{padding: '24px 34px', borderRight: `5px dashed ${cor.malva}`}}>
+          <div style={{fontSize: 20, fontWeight: 700, letterSpacing: '0.1em', color: cor.ameixa}}>INGRESSO · LELLA LIGEIRA</div>
+          <div style={{fontSize: 60, fontWeight: 900, color: cor.rosa, lineHeight: 1}}>Sessão gratuita</div>
+        </div>
+        <div style={{width: 110, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+          <Img src={staticFile('img/roma-solida-rosa.png')} style={{width: 70}} />
+        </div>
+      </div>
+      <div style={{display: 'flex', gap: 18, marginTop: 26}}>
+        <div style={{transform: `scale(${teatros})`}}><Pilula bg={cor.vinho} fg={cor.branco} size={38}>teatros</Pilula></div>
+        <div style={{transform: `scale(${escolas})`}}><Pilula bg={cor.rosa} fg={cor.branco} size={38}>escolas</Pilula></div>
+      </div>
+    </div>
+  );
+};
+
+const Apoios: React.FC = () => {
+  const t = useT();
+  const itens: [string, number][] = [['empresas', quando('empresas')], ['festivais', quando('festivais')], ['mostras', quando('mostras')]];
+  const b = quando('projeto') + 0.5;
+  return (
+    <div style={{position: 'absolute', left: 80, right: 160, top: 330, display: 'flex', flexWrap: 'wrap', gap: 18, opacity: janela(t, itens[0][1], b, 0.25)}}>
+      {itens.map(([txt, a], i) => {
+        const m = mola(t, a, 10);
+        return (
+          <div key={txt} style={{transform: `scale(${m}) rotate(${[-3, 2, -2][i]}deg)`}}>
+            <Pilula bg={i === 1 ? cor.rosa : cor.branco} fg={i === 1 ? cor.branco : cor.vinho} size={44} style={{boxShadow: '0 10px 30px rgba(42,13,24,.35)'}}>{txt}</Pilula>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const Apresenta: React.FC = () => {
+  const t = useT();
+  const a = quando('apresenta') - 0.05, b = quando('gente', 99) + 0.1;
+  const fim = quando('é', 1) - 0.05;
+  const m = mola(t, a, 8);
+  if (t < a - 0.1 || t > fim + 0.2) return null;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <AbsoluteFill style={{background: cor.rosa, opacity: janela(t, a, fim, 0.12) * 0.55, mixBlendMode: 'multiply'}} />
+      <div style={{position: 'absolute', left: 60, right: 120, top: 520, fontFamily: fonte, color: cor.branco, fontWeight: 900, fontStyle: 'italic',
+        fontSize: 150, lineHeight: 0.92, letterSpacing: '-0.03em', textShadow: '0 10px 40px rgba(42,13,24,.5)',
+        transform: `scale(${0.6 + m * 0.4}) rotate(-4deg)`, opacity: janela(t, a, fim, 0.12)}}>
+        Apre&shy;senta a gente!
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Email: React.FC = () => {
+  const t = useT();
+  const a = quando('mandar') - 0.2, b = quando('parceria') + 0.8;
+  const m = mola(t, a, 12);
+  const pendente = !EMAIL;
+  return (
+    <div style={{position: 'absolute', left: 80, right: 160, top: 340, opacity: janela(t, a, b, 0.2), transform: `translateY(${(1 - m) * -60}px)`}}>
+      <div style={{background: cor.branco, borderRadius: 12, padding: '26px 30px', display: 'flex', alignItems: 'center', gap: 22,
+        border: pendente ? `5px dashed ${cor.rosa}` : 'none', boxShadow: '0 20px 50px rgba(42,13,24,.4)', fontFamily: fonte}}>
+        <svg width={70} height={70} viewBox="0 0 24 24" fill="none" stroke={cor.rosa} strokeWidth={2} strokeLinejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" />
+        </svg>
+        <div>
+          <div style={{fontSize: 22, fontWeight: 700, letterSpacing: '0.1em', color: cor.ameixa}}>PARCERIAS</div>
+          <div style={{fontSize: pendente ? 34 : 40, fontWeight: 900, color: cor.vinho}}>{pendente ? 'E-MAIL PENDENTE' : EMAIL}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CTA: React.FC = () => {
+  const t = useT();
+  const a = quando('apoiar', 99) - 0.2;
+  const m = mola(t, a, 11);
+  const toque = interpolate(t, [quando('como', 99), quando('como', 99) + 0.35], [0, 1], clamp);
+  return (
+    <div style={{position: 'absolute', left: 80, right: 160, top: 360, opacity: janela(t, a, FIM_FALA + 0.2, 0.2), transform: `translateY(${(1 - m) * -60}px)`}}>
+      <Pilula bg={cor.rosa} fg={cor.branco} size={56} style={{fontWeight: 900, boxShadow: '0 16px 40px rgba(42,13,24,.4)'}}>Apoie Lella Ligeira</Pilula>
+      <div style={{position: 'relative', marginTop: 20, display: 'inline-flex'}}>
+        <Pilula bg={cor.branco} fg={cor.vinho} size={40}>
+          <svg width={38} height={38} viewBox="0 0 24 24" fill="none" stroke={cor.rosa} strokeWidth={2.6} strokeLinecap="round">
+            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+          </svg>
+          Formulário no link da bio
+        </Pilula>
+        <div style={{position: 'absolute', right: 30, top: 10, width: 70, height: 70, borderRadius: 999, background: cor.vinho,
+          opacity: toque > 0 && toque < 1 ? 0.35 : 0, transform: `scale(${0.4 + toque * 1.3})`}} />
+      </div>
+    </div>
+  );
+};
+
+const Final: React.FC = () => {
+  const t = useT();
+  const a = FIM_FALA + 0.05;
+  const m = mola(t, a + 0.15, 13);
+  const op = interpolate(t, [a, a + 0.35], [0, 1], clamp);
+  if (t < a) return null;
+  return (
+    <AbsoluteFill style={{background: cor.vinho, opacity: op, fontFamily: fonte}}>
+      <Img src={staticFile('img/sementes-branco.png')} style={{position: 'absolute', width: 900, right: -300, top: 1050, opacity: 0.15, transform: `rotate(${t * 6}deg)`}} />
+      <div style={{position: 'absolute', left: 140, right: 140, top: 560, background: cor.branco, borderRadius: 12, padding: '60px 50px',
+        transform: `scale(${0.85 + m * 0.15})`, textAlign: 'center'}}>
+        <Img src={staticFile('img/logo-rosa.svg')} style={{width: 460}} />
+        <div style={{marginTop: 30, fontSize: 30, fontWeight: 700, letterSpacing: '0.12em', color: cor.ameixa}}>APRESENTA</div>
+        <div style={{fontSize: 92, fontWeight: 900, fontStyle: 'italic', color: cor.rosa, lineHeight: 1, letterSpacing: '-0.02em'}}>Lella Ligeira</div>
+      </div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1300, textAlign: 'center', color: cor.branco, fontSize: 38, fontWeight: 800, opacity: m}}>
+        Formulário no link da bio
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* ---------- legendas palavra por palavra ---------- */
+const DESTAQUES = new Set(['fórmula', '1', 'lella', 'ligeira', 'lombardi', 'romã', 'atômica', 'palco', 'bicicleta', 'plateia', 'gratuitas', 'escolas',
+  'teatros', 'cultura', 'apresenta', 'parceria', 'apoiar', 'corrida', 'pilotos', 'prêmio', 'história']);
+const limpa = (s: string) => s.toLowerCase().replace(/[^\p{L}\d]/gu, '');
+// blocos de até 3 palavras, quebrando na pontuação
+const BLOCOS: Palavra[][] = (() => {
+  const out: Palavra[][] = []; let cur: Palavra[] = [];
+  PAL.forEach((p, i) => {
+    cur.push(p);
+    const prox = PAL[i + 1];
+    if (cur.length >= 3 || /[.,!?…]$/.test(p[2]) || !prox || prox[0] - p[1] > 0.5) { out.push(cur); cur = []; }
+  });
+  return out;
+})();
+
+const Legendas: React.FC = () => {
+  const t = useT();
+  const bloco = BLOCOS.find((b, i) => t >= b[0][0] - 0.05 && t < (BLOCOS[i + 1]?.[0][0] ?? b[b.length - 1][1] + 0.4) - 0.05 && t < b[b.length - 1][1] + 0.6);
+  if (!bloco || t > FIM_FALA) return null;
+  return (
+    <div style={{position: 'absolute', left: 70, right: 150, top: 1370, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px 14px'}}>
+      {bloco.map(([a, b, txt], i) => {
+        if (t < a - 0.03) return <span key={i} style={{visibility: 'hidden', fontSize: 70, fontWeight: 900, fontFamily: fonte}}>{txt}</span>;
+        const ativo = t >= a - 0.03 && t < b + 0.05;
+        const pop = spring({frame: Math.round((t - a) * FPS) + 1, fps: FPS, config: {damping: 10, mass: 0.4}});
+        const forte = DESTAQUES.has(limpa(txt));
+        return (
+          <span key={i} style={{fontFamily: fonte, fontSize: forte ? 78 : 70, fontWeight: 900, lineHeight: 1.15, letterSpacing: '-0.01em',
+            color: cor.branco, padding: '0 14px', borderRadius: 14, background: ativo ? (forte ? cor.rosa : 'rgba(88,31,51,.88)') : 'transparent',
+            fontStyle: forte ? 'italic' : 'normal', transform: `scale(${0.7 + pop * 0.3}) translateY(${(1 - pop) * 16}px)`,
+            textShadow: ativo ? 'none' : '0 3px 0 rgba(42,13,24,.55), 0 0 24px rgba(42,13,24,.6)', display: 'inline-block'}}>
+            {txt.replace(/^-/, '')}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+export const Edicao: React.FC = () => (
+  <AbsoluteFill style={{background: cor.vinho}}>
+    <Base />
+    <Grao />
+    <HUD />
+    <Semaforo />
+    <AdesivoF1 em={quando('fórmula', 0)} ate={quando('assistir') + 0.5} top={470} />
+    <CartaoRoma />
+    <CartaoPiloto />
+    <Quadriculada em={quando('prêmio') + 0.55} />
+    <Bicicleta />
+    <Plateia />
+    <Ingresso />
+    <Apoios />
+    <Apresenta />
+    <Email />
+    <CTA />
+    <Legendas />
+    <Final />
+    <Audio src={staticFile('edicao/voz.wav')} />
+  </AbsoluteFill>
+);

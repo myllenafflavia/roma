@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition, Still, continueRender, delayRender, staticFile} from 'remotion';
 import {Reels} from './Reels';
 import {Capa} from './Capa';
+import {Edicao, DURACAO_EDICAO} from './Edicao';
 import {FPS, TOTAL} from './roteiro';
 
 const pesos: [string, string][] = [
@@ -24,5 +25,6 @@ export const Root: React.FC = () => (
   <>
     <Composition id="Reels" component={Reels} durationInFrames={TOTAL} fps={FPS} width={1080} height={1920} />
     <Still id="Capa" component={Capa} width={1080} height={1920} />
+    <Composition id="Edicao" component={Edicao} durationInFrames={DURACAO_EDICAO} fps={30} width={1080} height={1920} />
   </>
 );

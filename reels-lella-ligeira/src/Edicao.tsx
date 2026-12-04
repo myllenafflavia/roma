@@ -6,7 +6,7 @@ import {cor, fonte} from './marca';
 import E from './edicao.json';
 
 // Preencha com o e-mail que deve aparecer na tela. Vazio = aparece um aviso de "e-mail pendente".
-export const EMAIL = '';
+export const EMAIL = 'romaatomica@gmail.com';
 
 const FPS = 30;
 const FIM_FALA = E.duracao;
@@ -256,7 +256,6 @@ const Ingresso: React.FC = () => {
   const t = useT();
   const a = quando('sessões') - 0.1, b = quando('também', 0) + 0.9;
   const m = mola(t, a, 10);
-  const teatros = mola(t, quando('teatros'), 10), escolas = mola(t, quando('escolas'), 10);
   return (
     <div style={{position: 'absolute', left: 80, right: 160, top: 330, opacity: janela(t, a, b, 0.2)}}>
       <div style={{transform: `rotate(${-4 + (1 - m) * -20}deg) scale(${m})`, transformOrigin: 'left center', display: 'inline-flex', background: cor.branco,
@@ -268,10 +267,6 @@ const Ingresso: React.FC = () => {
         <div style={{width: 110, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
           <Img src={staticFile('img/roma-solida-rosa.png')} style={{width: 70}} />
         </div>
-      </div>
-      <div style={{display: 'flex', gap: 18, marginTop: 26}}>
-        <div style={{transform: `scale(${teatros})`}}><Pilula bg={cor.vinho} fg={cor.branco} size={38}>teatros</Pilula></div>
-        <div style={{transform: `scale(${escolas})`}}><Pilula bg={cor.rosa} fg={cor.branco} size={38}>escolas</Pilula></div>
       </div>
     </div>
   );
@@ -394,6 +389,7 @@ const Legendas: React.FC = () => {
   const t = useT();
   const bloco = BLOCOS.find((b, i) => t >= b[0][0] - 0.05 && t < (BLOCOS[i + 1]?.[0][0] ?? b[b.length - 1][1] + 0.4) - 0.05 && t < b[b.length - 1][1] + 0.6);
   if (!bloco || t > FIM_FALA) return null;
+  if (t >= quando('apresenta') - 0.1 && t < quando('é', 1) - 0.05) return null;
   return (
     <div style={{position: 'absolute', left: 70, right: 150, top: 1370, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px 14px'}}>
       {bloco.map(([a, b, txt], i) => {
@@ -428,7 +424,7 @@ const SFX: [number, string, number][] = (() => {
   l.push([quando('plateia') - 0.6, 'swoosh', 0.3]);
   ['criança', 'avô', 'amiga'].forEach((w) => l.push([quando(w), 'bolha', 0.4]));
   l.push([quando('público'), 'pop', 0.35]);
-  l.push([quando('sessões') - 0.1, 'moeda', 0.35], [quando('teatros'), 'bolha', 0.35], [quando('escolas'), 'bolha', 0.35]);
+  l.push([quando('sessões') - 0.1, 'moeda', 0.35]);
   ['empresas', 'festivais', 'mostras'].forEach((w) => l.push([quando(w), 'clique', 0.4]));
   l.push([quando('apresenta') - 0.05, 'boom', 0.55], [quando('apresenta') - 0.05, 'impacto', 0.3]);
   l.push([quando('mandar') - 0.2, 'bolha', 0.4]);

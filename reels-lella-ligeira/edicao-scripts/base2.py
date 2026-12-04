@@ -17,6 +17,7 @@ lut = np.stack([np.clip(s * 0.97 + 0.02, 0, 1), np.clip(s * 0.99, 0, 1), np.clip
 LUT = (lut * 255).astype(np.uint8)[None]  # 1x256x3
 def corte(arg):
     k, c = arg; n = 0
+    alvo = round((c['ini'] + c['dur']) * 30) - round(c['ini'] * 30); last = None
     enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-',
                         '-c:v', 'libx264', '-preset', 'fast', '-crf', '16', '-threads', '1', '-pix_fmt', 'yuv420p', f'parts/{k:02}.mp4'], stdin=subprocess.PIPE)
     dec = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-ss', str(c['src']), '-t', str(c['dur']), '-i', SRC, '-vf', 'fps=30',
@@ -24,13 +25,14 @@ def corte(arg):
     prev = None; w0, h0 = 576, 1024
     while True:
         buf = dec.stdout.read(w0 * h0 * 3)
-        if len(buf) < w0 * h0 * 3: break
+        if len(buf) < w0 * h0 * 3 or n >= alvo: break
         img = np.frombuffer(buf, np.uint8).reshape(h0, w0, 3)
         big = cv2.LUT(cv2.resize(img, (W, H), interpolation=cv2.INTER_LANCZOS4), LUT)
         out = cv2.addWeighted(big, 1.6, cv2.GaussianBlur(big, (0, 0), 1.8), -0.6, 0)
         out = cv2.multiply(out, VIG8, scale=1 / 255)
-        enc.stdin.write(out.tobytes()); n += 1
-    dec.wait(); enc.stdin.close(); enc.wait()
+        enc.stdin.write(out.tobytes()); n += 1; last = out
+    while n < alvo and last is not None: enc.stdin.write(last.tobytes()); n += 1
+    dec.kill(); dec.wait(); enc.stdin.close(); enc.wait()
     return n
 if __name__ == '__main__':
     import os

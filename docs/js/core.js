@@ -1,5 +1,5 @@
 /* Estado, regras de negócio, score, filtros e geração de e-mails. Sem dependências. */
-const KEY = 'roma-captacao-v1';
+const KEY = 'roma-captacao-v2';
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const brl = (n) => 'R$ ' + (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
@@ -11,7 +11,7 @@ const digits = (s) => String(s || '').replace(/\D/g, '');
 const fmtCnpj = (s) => { const d = digits(s); return d.length === 14 ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : s || ''; };
 
 function fresh() {
-  return { v: 1, user: USUARIOS[0], project: 'lella', projects: [clone(SEED_PROJECT)], companies: seedCompanies(), unsub: ['contato@pontoquente.exemplo'], tasks: [], log: [], saved: [], config: { followDias: 7, limiteDia: 30, janelaAnos: 3, faixas: [80, 60, 40] }, demo: true };
+  return { v: 1, user: USUARIOS[0], project: 'lella', projects: [clone(SEED_PROJECT)], companies: [], unsub: [], tasks: [], log: [], saved: [], config: { followDias: 7, limiteDia: 30, janelaAnos: 3, faixas: [80, 60, 40] } };
 }
 function load() {
   try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) return r; } catch (e) { /* ignora */ }
@@ -76,7 +76,7 @@ const FAIXA = { 1: 'Abordagem prioritária', 2: 'Segunda onda', 3: 'Pesquisa com
 
 function motivo(c) {
   const cl = clusterOf(c), e = (c.evidencias || [])[0];
-  const a = e ? `A ${nomeC(c)} ${e.texto.replace(/ \(exemplo\)$/, '')} (${fmtD(e.data)}).` : `Afinidade pelo setor (${c.setor || 'não informado'}), ainda sem evidência registrada.`;
+  const a = e ? `A ${nomeC(c)} ${e.texto} (${fmtD(e.data)}).` : `Afinidade pelo setor (${c.setor || 'não informado'}), ainda sem evidência registrada.`;
   return a + (cl ? ' Conexão com o projeto: ' + cl.gancho + '.' : '');
 }
 function canalRec(c) {

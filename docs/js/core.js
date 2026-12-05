@@ -18,7 +18,8 @@ function load() {
   return fresh();
 }
 let S = load();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Não foi possível salvar no navegador (armazenamento cheio).'); } };
+const salvaLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Não foi possível salvar no navegador (armazenamento cheio).'); } };
+const save = () => { salvaLocal(); if (typeof sincronizar === 'function') sincronizar(); };
 function logChange(msg) { S.log.unshift({ at: new Date().toISOString(), by: S.user, msg }); S.log = S.log.slice(0, 300); }
 const proj = () => S.projects.find((p) => p.id === S.project) || S.projects[0];
 const OPP0 = { etapa: 0, saida: null, resp: '', valor: 0, previsao: '', proxAcao: '', retorno: '', ultimoContato: '', interlocutor: '' };

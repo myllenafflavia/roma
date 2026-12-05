@@ -1,0 +1,77 @@
+/* Sincronização com uma planilha do Google (Apps Script). A planilha guarda o estado completo e abas legíveis. */
+const SYNC = { pend: false, envio: null, rodando: false, status: '' };
+const planCfg = () => (S.config && S.config.planilha) || {};
+function tabelasPlanilha() {
+  const pn = (id) => (S.projects.find((p) => p.id === id) || {}).nome || id;
+  const et = (o) => (o.saida ? SAIDAS[o.saida] : o.etapa ? ETAPAS[o.etapa - 1].nome : 'Não abordada');
+  const emp = [['CNPJ', 'Razão social', 'Nome fantasia', 'Sede', 'Cluster', 'Setor', 'Site', 'Score', 'Faixa', 'Etapa (projeto ativo)', 'Responsável', 'Valor (R$)', 'Próxima ação', 'Retorno', 'Contatos', 'Fonte', 'Notas']];
+  const ct = [['Empresa', 'CNPJ', 'Nome', 'Cargo', 'Área', 'E-mail', 'Telefone', 'Situação', 'Verificado em', 'Origem']];
+  const fun = [['Projeto', 'Empresa', 'CNPJ', 'Etapa', 'Responsável', 'Valor (R$)', 'Previsão', 'Próxima ação', 'Retorno', 'Último contato', 'Interlocutor']];
+  const his = [['Data', 'Projeto', 'Empresa', 'Tipo', 'Por', 'Registro']];
+  S.companies.forEach((c) => {
+    const o = oppR(c), sc = score(c);
+    emp.push([fmtCnpj(c.cnpj), c.razao, c.fantasia, ((sedeCidade(c) || c.cidade || '') + '/' + sedeUF(c)), (clusterOf(c) || {}).nome || '', c.setor, c.site, sc.total, FAIXA[sc.faixa] || '', et(o), o.resp, o.valor || '', o.proxAcao, o.retorno, (c.contatos || []).length, c.fonte, c.nota]);
+    (c.contatos || []).forEach((x) => ct.push([nomeC(c), fmtCnpj(c.cnpj), x.nome, x.cargo, x.area, x.email, x.tel, x.falha ? 'Falha permanente' : isUnsub(x.email) ? 'Descadastrado' : 'Ativo', x.verificado || '', x.origem]));
+    Object.entries(c.opps || {}).forEach(([pid, op]) => { if (op.etapa || op.saida) fun.push([pn(pid), nomeC(c), fmtCnpj(c.cnpj), et(op), op.resp, op.valor || '', op.previsao, op.proxAcao, op.retorno, op.ultimoContato, op.interlocutor]); });
+    (c.historico || []).forEach((h) => his.push([h.at, pn(h.pid), nomeC(c), h.t, h.by || '', h.texto || h.assunto || '']));
+  });
+  const tar = [['Empresa', 'Tipo', 'Tarefa', 'Prazo', 'Feita']].concat(S.tasks.map((t) => [nomeC(byId(t.cid) || {}), t.tipo, t.titulo, t.prazo || '', t.feito ? 'sim' : 'não']));
+  const log = [['Quando', 'Quem', 'Alteração']].concat(S.log.map((l) => [l.at, l.by, l.msg]));
+  return { Empresas: emp, Contatos: ct, Funil: fun, 'Histórico': his, Tarefas: tar, 'Alterações': log };
+}
+function estadoParaEnvio() { const e = clone(S); delete e.config.planilha; return e; }
+function sincronizar() { if (!planCfg().url) return; SYNC.pend = true; clearTimeout(SYNC.envio); SYNC.envio = setTimeout(enviarPlanilha, 2500); }
+async function enviarPlanilha(forcar) {
+  const cfg = planCfg(); if (!cfg.url || SYNC.rodando) return; SYNC.rodando = true;
+  const em = new Date().toISOString();
+  try {
+    const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ chave: cfg.chave, quem: S.user, em, base: forcar ? '' : cfg.ultima || '', estado: estadoParaEnvio(), tabelas: tabelasPlanilha() }) });
+    const j = await r.json();
+    if (j.ok) { cfg.ultima = em; SYNC.pend = false; SYNC.status = 'Enviado para a planilha às ' + new Date(em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.'; salvaLocal(); }
+    else if (j.erro === 'conflito') { SYNC.status = 'conflito'; SYNC.conflito = j; avisoConflito(); }
+    else SYNC.status = j.erro === 'chave' ? 'Chave da planilha incorreta.' : 'Erro ao enviar para a planilha.';
+  } catch (e) { SYNC.status = 'Sem conexão com a planilha. Tento de novo na próxima alteração.'; }
+  SYNC.rodando = false; const el = document.getElementById('syncst'); if (el) el.textContent = SYNC.status;
+}
+async function baixarPlanilha(substituir) {
+  const cfg = planCfg(); if (!cfg.url) return false;
+  try {
+    const r = await fetch(cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'chave=' + encodeURIComponent(cfg.chave || ''));
+    const j = await r.json(); if (!j.ok) { SYNC.status = j.erro === 'chave' ? 'Chave da planilha incorreta.' : 'Erro ao ler a planilha.'; return false; }
+    if (j.vazio) return 'vazia';
+    if (j.em === cfg.ultima && !substituir) return true;
+    if (SYNC.pend && !substituir) { SYNC.conflito = j; avisoConflito(); return false; }
+    const local = clone(cfg); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, j.estado); S.config = S.config || {}; S.config.planilha = Object.assign(local, { ultima: j.em });
+    salvaLocal(); SYNC.pend = false; SYNC.status = 'Base carregada da planilha (alteração de ' + (j.quem || 'alguém') + ').'; if (typeof render === 'function') render();
+    return true;
+  } catch (e) { SYNC.status = 'Sem conexão com a planilha.'; return false; }
+}
+function avisoConflito() {
+  const j = SYNC.conflito || {};
+  askForm('A planilha mudou', [{ n: 'escolha', l: `${j.quem || 'Outra pessoa'} salvou alterações na planilha depois da sua última sincronização. O que fazer?`, t: 'select', v: 'carregar', opts: [['carregar', 'Carregar a versão da planilha (minhas alterações não enviadas se perdem)'], ['enviar', 'Enviar a minha versão (substitui a da planilha)']] }], (v) => { if (v.escolha === 'enviar') enviarPlanilha(true); else baixarPlanilha(true); });
+}
+function cardPlanilha() {
+  const cfg = planCfg();
+  return `<div class="card"><h3>Planilha do Google</h3><p class="legenda">Com a planilha ligada, cada alteração é enviada para ela (abas Empresas, Contatos, Funil, Histórico, Tarefas e Alterações), e quem abre o site carrega a versão mais recente. Sem ela, os dados ficam só neste navegador.</p>
+  <div class="field"><label for="plurl">URL do app da planilha</label><input id="plurl" value="${esc(cfg.url || '')}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <div class="field"><label for="plch">Chave</label><input id="plch" value="${esc(cfg.chave || '')}"></div>
+  <div class="row"><button class="mini" data-act="planLigar">Salvar e sincronizar</button>${cfg.url ? '<button class="mini sec" data-act="planBaixar">Carregar da planilha</button><button class="mini ghost" data-act="planDesligar">Desligar</button>' : ''}</div>
+  <p class="legenda" id="syncst">${esc(SYNC.status === 'conflito' ? 'Há um conflito com a planilha.' : SYNC.status || (cfg.ultima ? 'Última sincronização: ' + fmtD(cfg.ultima.slice(0, 10)) : ''))}</p></div>`;
+}
+document.addEventListener('DOMContentLoaded', () => { Object.assign(ACT, {
+  planLigar: async () => {
+    const url = $('#plurl').value.trim(), chave = $('#plch').value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { toast('Cole a URL do app da Web do Apps Script (termina em /exec).'); return; }
+    S.config.planilha = { url, chave, ultima: '' }; salvaLocal();
+    const r = await baixarPlanilha(false);
+    if (r === 'vazia' || (r && !S.companies.length)) { await enviarPlanilha(true); toast('Planilha ligada. Base enviada.'); }
+    else if (r) toast('Planilha ligada. Base carregada da planilha.');
+    else toast(SYNC.status || 'Não consegui falar com a planilha.');
+    render();
+  },
+  planBaixar: async () => { if (await baixarPlanilha(true)) toast('Base carregada da planilha.'); else toast(SYNC.status); },
+  planDesligar: () => { delete S.config.planilha; salvaLocal(); toast('Planilha desligada. Os dados continuam neste navegador.'); render(); },
+});
+/* ao abrir e ao voltar para a aba, busca a versão da planilha */
+if (planCfg().url) baixarPlanilha(false); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && planCfg().url && !SYNC.pend) baixarPlanilha(false); });

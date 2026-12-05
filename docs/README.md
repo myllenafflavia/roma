@@ -26,6 +26,17 @@ Para atualizar, rode todo mês `python3 tools/gerar_indice_receita.py --mes AAAA
 
 O que nenhuma fonte pública entrega, e continua sendo pesquisa manual com fonte registrada: histórico de patrocínio, iniciativas culturais, contatos de marketing e patrocínios, política de apoio e calendário de seleção.
 
+## Planilha do Google (base compartilhada)
+
+Sem planilha, os dados ficam só no navegador de quem usa. Com ela ligada, cada alteração vai para uma planilha do Google, e quem abre o site carrega a versão mais recente.
+
+1. Crie uma planilha nova no Google Sheets com a conta romaatomica@gmail.com.
+2. Na planilha, abra Extensões > Apps Script, apague o código de exemplo e cole o conteúdo de `tools/planilha_apps_script.gs`. Troque `troque-esta-chave` por uma senha só de vocês e salve.
+3. Clique em Implantar > Nova implantação > tipo "App da Web". Executar como: eu. Quem pode acessar: qualquer pessoa. Autorize o acesso quando o Google pedir e copie a URL que termina em `/exec`.
+4. No site, em Projetos > Planilha do Google, cole a URL e a chave e clique em "Salvar e sincronizar". Faça o mesmo no navegador de cada pessoa.
+
+A planilha ganha as abas Empresas, Contatos, Funil, Histórico, Tarefas e Alterações, reescritas a cada sincronização (edite pelo site, não pela planilha), e uma aba oculta `_estado` com a base completa. Se duas pessoas alterarem ao mesmo tempo, o site avisa e pede para escolher qual versão fica.
+
 ## O que ainda depende de um servidor
 
 - **Envio e recebimento de e-mails.** A página prepara cada mensagem e a abre pronta no Gmail de romaatomica@gmail.com. O envio é feito por quem usa, que depois marca como enviado. Para enviar sozinha e ler respostas na mesma conversa, é preciso integrar a API do Gmail, com autorização da titular da conta.

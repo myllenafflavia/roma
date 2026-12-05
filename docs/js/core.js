@@ -1,0 +1,246 @@
+/* Estado, regras de negócio, score, filtros e geração de e-mails. Sem dependências. */
+const KEY = 'roma-captacao-v1';
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = (n) => 'R$ ' + (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+const fmtD = (d) => (d ? d.split('-').reverse().join('/') : '');
+const uid = () => Math.random().toString(36).slice(2, 10);
+const daysFrom = (d) => Math.round((new Date(d + 'T12:00:00') - TODAY) / 86400000);
+const decap = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s).replace(/\.$/, '');
+const digits = (s) => String(s || '').replace(/\D/g, '');
+const fmtCnpj = (s) => { const d = digits(s); return d.length === 14 ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : s || ''; };
+
+function fresh() {
+  return { v: 1, user: USUARIOS[0], project: 'lella', projects: [clone(SEED_PROJECT)], companies: seedCompanies(), unsub: ['contato@pontoquente.exemplo'], tasks: [], log: [], saved: [], config: { followDias: 7, limiteDia: 30, janelaAnos: 3, faixas: [80, 60, 40] }, demo: true };
+}
+function load() {
+  try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) return r; } catch (e) { /* ignora */ }
+  return fresh();
+}
+let S = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Não foi possível salvar no navegador (armazenamento cheio).'); } };
+function logChange(msg) { S.log.unshift({ at: new Date().toISOString(), by: S.user, msg }); S.log = S.log.slice(0, 300); }
+const proj = () => S.projects.find((p) => p.id === S.project) || S.projects[0];
+const OPP0 = { etapa: 0, saida: null, resp: '', valor: 0, previsao: '', proxAcao: '', retorno: '', ultimoContato: '', interlocutor: '' };
+const oppR = (c) => c.opps[S.project] || OPP0;
+function opp(c) { if (!c.opps[S.project]) c.opps[S.project] = clone(OPP0); return c.opps[S.project]; }
+const hist = (c) => (c.historico || []).filter((h) => h.pid === S.project).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+const byId = (id) => S.companies.find((c) => c.id === id);
+const emailOf = (x) => (x.email || '').trim().toLowerCase();
+const isUnsub = (em) => S.unsub.includes((em || '').trim().toLowerCase());
+const sedeUF = (c) => (c.matriz ? c.uf : c.sedeUF || c.uf);
+const sedeCidade = (c) => (c.matriz ? c.cidade : c.sedeCidade || '');
+const filialEm = (c, uf) => (c.filiais || []).some((f) => f.uf === uf) || (!c.matriz && c.uf === uf && sedeUF(c) !== uf);
+const clusterOf = (c) => CLUSTERS.find((x) => x.id === c.cluster);
+const nomeC = (c) => c.fantasia || c.razao;
+const abordada = (c) => hist(c).some((h) => h.t === 'envio') || oppR(c).etapa >= 3;
+const primeiroNome = (s) => String(s || '').split(' ')[0];
+
+/* ---------- score 0 a 100, com evidências ---------- */
+const SPONSOR_TIPOS = ['patrocinio', 'cultura', 'esporte', 'automobilismo', 'edital'];
+function score(c) {
+  const s = c.sc, parts = [];
+  const af = Math.min(10, s.setor) + Math.min(15, s.iniciativas);
+  parts.push({ k: 'Afinidade temática', max: 25, pts: af, why: `Setor ${s.setor}/10, iniciativas verificadas ${s.iniciativas}/15` });
+  const spons = (c.evidencias || []).filter((e) => SPONSOR_TIPOS.includes(e.tipo));
+  const limite = new Date(TODAY); limite.setFullYear(limite.getFullYear() - (S.config.janelaAnos || 3));
+  const apoio = s.apoio || spons.length > 0;
+  const cult = s.cultural || spons.some((e) => ['cultura', 'edital'].includes(e.tipo));
+  const rec = s.recente || spons.some((e) => new Date(e.data) >= limite);
+  const hs = (apoio ? 10 : 0) + (cult ? 10 : 0) + (rec ? 5 : 0);
+  parts.push({ k: 'Histórico de patrocínio', max: 25, pts: hs, why: [apoio ? 'apoio documentado (10)' : 'sem apoio documentado', cult ? 'histórico cultural (10)' : 'sem histórico cultural', rec ? `evidência recente, últimos ${S.config.janelaAnos} anos (5)` : 'sem evidência recente'].join('; ') });
+  const fm = Math.min(10, s.publico) + Math.min(10, s.modalidade);
+  parts.push({ k: 'Aderência ao formato', max: 20, pts: fm, why: `Público ou território ${s.publico}/10, modalidade de apoio ${s.modalidade}/10` });
+  const t = c.entrada.tipo, ct = c.contatos || [];
+  let ent = 0, ew = 'Nenhum canal identificado';
+  if (['indicacao', 'formulario', 'portal', 'edital'].includes(t)) { ent = 20; ew = 'Indicação direta ou canal oficial de submissão'; }
+  else if (ct.some((x) => x.verificado && !x.falha)) { ent = 15; ew = 'Contato profissional verificado'; }
+  else if (ct.some((x) => x.area && x.area !== 'Institucional')) { ent = 10; ew = 'Área responsável identificada'; }
+  else if (t === 'institucional' || t === 'email' || ct.length) { ent = 5; ew = 'Canal institucional genérico'; }
+  parts.push({ k: 'Caminho de entrada', max: 20, pts: ent, why: ew + ' (vale a maior faixa atingida)' });
+  const mo = s.calendario === 'aberta' ? 10 : s.calendario === 'conhecido' ? 5 : 0;
+  parts.push({ k: 'Momento de abordagem', max: 10, pts: mo, why: s.calendario === 'aberta' ? 'Janela aberta ou convite com prazo compatível' : s.calendario === 'conhecido' ? 'Calendário de seleção conhecido' : 'Calendário desconhecido' });
+  const total = parts.reduce((a, p) => a + p.pts, 0);
+  const [f1, f2, f3] = S.config.faixas;
+  const faixa = total >= f1 ? 1 : total >= f2 ? 2 : total >= f3 ? 3 : 4;
+  const imp = [];
+  if (['formulario', 'portal', 'edital'].includes(t) && c.entrada.prazo && c.entrada.prazo < HOJE) imp.push('Prazo do canal de submissão encerrado em ' + fmtD(c.entrada.prazo));
+  if (c.incompativel) imp.push('Incompatibilidade registrada: ' + c.incompativel);
+  if (c.descadastrado) imp.push('Descadastrada de comunicações');
+  if (c.situacao && c.situacao !== 'Ativa') imp.push('Situação cadastral: ' + c.situacao);
+  const checks = [['CNAE', !!c.cnae], ['Resumo da atividade', !!c.resumo], ['Porte', !!c.porte], ['Evidência de afinidade ou apoio', (c.evidencias || []).length > 0], ['Contato', ct.length > 0], ['Caminho de entrada', t !== 'nenhum'], ['Fonte registrada', !!(c.entrada.fonte || c.fonte)], ['Calendário ou janela', s.calendario !== 'nenhum']];
+  const falt = checks.filter((x) => !x[1]).map((x) => x[0]);
+  return { total, parts, faixa, imp, cobertura: Math.round(((checks.length - falt.length) / checks.length) * 100), falt };
+}
+const FAIXA = { 1: 'Abordagem prioritária', 2: 'Segunda onda', 3: 'Pesquisa complementar', 4: 'Baixa prioridade' };
+
+function motivo(c) {
+  const cl = clusterOf(c), e = (c.evidencias || [])[0];
+  const a = e ? `A ${nomeC(c)} ${e.texto.replace(/ \(exemplo\)$/, '')} (${fmtD(e.data)}).` : `Afinidade pelo setor (${c.setor || 'não informado'}), ainda sem evidência registrada.`;
+  return a + (cl ? ' Conexão com o projeto: ' + cl.gancho + '.' : '');
+}
+function canalRec(c) {
+  const t = c.entrada.tipo;
+  if (['formulario', 'portal', 'edital'].includes(t)) return { tipo: 'inscricao', txt: ENTRADAS[t] + (c.entrada.prazo ? ', prazo ' + fmtD(c.entrada.prazo) : '') + '. Abrir tarefa de inscrição.' };
+  if (t === 'indicacao') return { tipo: 'email', txt: 'Indicação: apresentar com contexto por e-mail.' };
+  if (melhorContato(c)) return { tipo: 'email', txt: (c.contatos.some((x) => x.verificado) ? 'E-mail ao contato verificado.' : 'E-mail ao contato cadastrado.') };
+  if (t === 'institucional' || t === 'email') return { tipo: 'email', txt: 'E-mail institucional, pedindo indicação de quem avalia patrocínios.' };
+  return { tipo: 'pesquisa', txt: 'Sem canal. Pesquisar a área responsável.' };
+}
+function melhorContato(c) {
+  const ok = (c.contatos || []).filter((x) => emailOf(x) && !x.falha && !isUnsub(x.email));
+  const rank = (x) => (x.verificado ? 0 : x.area && x.area !== 'Institucional' ? 1 : 2);
+  return ok.sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+
+/* ---------- filtros combinados ---------- */
+const F0 = { q: '', sedeUF: '', comFilial: false, clusters: [], setores: [], situacao: '', porte: '', grupo: '', tags: [], evidencia: false, contato: false, naoAbordada: false, scoreMin: 0, canal: '' };
+let F = clone(F0);
+function aplicar(f) {
+  const q = (f.q || '').toLowerCase().trim(), g = (f.grupo || '').toLowerCase().trim();
+  return S.companies.filter((c) => {
+    if (q && ![c.razao, c.fantasia, c.cnpj, c.site, c.setor, c.cnaeDesc, c.cnae, c.grupo, (c.marcas || []).join(' '), c.cidade].join(' ').toLowerCase().includes(q)) return false;
+    if (f.sedeUF && !(sedeUF(c) === f.sedeUF || (f.comFilial && filialEm(c, f.sedeUF)))) return false;
+    if (f.clusters.length && !f.clusters.includes(c.cluster)) return false;
+    if (f.setores.length && !f.setores.includes(c.setor)) return false;
+    if (f.situacao && c.situacao !== f.situacao) return false;
+    if (f.porte && c.porte !== f.porte) return false;
+    if (g && ![c.grupo, (c.marcas || []).join(' ')].join(' ').toLowerCase().includes(g)) return false;
+    if (f.tags.length && !f.tags.every((t) => (c.tags || []).includes(t))) return false;
+    if (f.evidencia && !(c.evidencias || []).length) return false;
+    if (f.contato && !(c.contatos || []).length) return false;
+    if (f.naoAbordada && abordada(c)) return false;
+    if (f.canal && c.entrada.tipo !== f.canal) return false;
+    if (f.scoreMin && score(c).total < f.scoreMin) return false;
+    return true;
+  }).sort((a, b) => score(b).total - score(a).total);
+}
+
+/* ---------- alertas de grupo e pré-checagem de envio ---------- */
+function alertaGrupo(c) {
+  if (!c.grupo) return [];
+  const out = [];
+  S.companies.forEach((o) => {
+    if (o.id === c.id || o.grupo !== c.grupo) return;
+    const op = oppR(o);
+    const ativo = op.etapa >= 1 && !op.saida;
+    const conv = abordada(o) || ativo;
+    if (conv) out.push({ c: o, resp: op.resp || '(sem responsável)', etapa: op.etapa, mesmaPessoa: op.resp === S.user });
+  });
+  return out.filter((x) => !x.mesmaPessoa || true);
+}
+function checar(c, ct) {
+  const bloq = [], avisos = [];
+  const op = oppR(c);
+  if (c.descadastrado) bloq.push('Descadastrada de comunicações');
+  if (!ct) bloq.push(['formulario', 'portal', 'edital'].includes(c.entrada.tipo) ? 'Canal de submissão exclusivamente por portal ou formulário: abra a tarefa de inscrição' : 'Sem e-mail utilizável (ausente, descadastrado ou com falha permanente)');
+  if (op.etapa >= 5 && !op.saida) bloq.push('Já em negociação (' + ETAPAS[op.etapa - 1].nome + ')');
+  const ultEnvio = hist(c).find((h) => h.t === 'envio'), ultResp = hist(c).find((h) => h.t === 'resposta');
+  if (ultResp && (!ultEnvio || ultResp.at >= ultEnvio.at) && ultResp.tratado === false) bloq.push('Há resposta recebida ainda sem tratamento');
+  alertaGrupo(c).forEach((a) => avisos.push(`${nomeC(a.c)} (mesmo grupo) já tem conversa com ${a.resp}`));
+  return { bloq, avisos };
+}
+
+/* ---------- geração de mensagens (regras sobre o briefing aprovado, a ficha e o histórico) ---------- */
+function gerarEmail(c, ct, obj) {
+  const p = proj(), cl = clusterOf(c);
+  const emp = nomeC(c), usou = [], pend = [];
+  const generico = !ct || !ct.area || ct.area === 'Institucional' || /atendimento|caixa/i.test(ct.nome + ' ' + ct.cargo);
+  const nome = !generico && ct.nome ? primeiroNome(ct.nome) : null;
+  const sauda = nome ? `Oi, ${nome}, tudo bem?` : 'Olá, tudo bem?';
+  if (nome) usou.push('Nome e cargo: ' + ct.nome + ', ' + ct.cargo);
+  const ev = (c.evidencias || [])[0];
+  const quemFala = primeiroNome((p.assinatura || '').split('|')[0].trim()) || 'a equipe';
+  const sinopse = decap(p.sinopse), formato = p.formato;
+  let abertura = '', argumento = '', pedido = '', assunto = '';
+  const ultEnvio = hist(c).find((h) => h.t === 'envio');
+  const nada = obj === 'followup' || obj === 'retomar';
+  if (!nada) {
+    if (ev) { abertura = `Vi que a ${emp} ${ev.texto.replace(/ \(exemplo\)$/, '')} e pensei em te apresentar um projeto que conversa com essa atuação.`; usou.push('Evidência: ' + ev.texto.replace(/ \(exemplo\)$/, '') + ' (' + fmtD(ev.data) + ')'); }
+    else { abertura = `Estou escrevendo para a ${emp} porque acreditamos que o ${p.nome} pode conversar com a atuação da empresa.`; pend.push('Sem evidência registrada: a abertura ficou genérica'); }
+    argumento = `Sou ${quemFala === 'a equipe' ? 'da equipe' : 'a ' + quemFala}, produtora da Romã Atômica. Estamos preparando ${p.nome}, ${sinopse}. ${formato}` + (cl ? `\n\nPensando na ${emp}, vemos conexão com ${cl.gancho}.` : '');
+    usou.push('Briefing do projeto: ' + p.nome); if (cl) usou.push('Cluster: ' + cl.nome);
+  } else {
+    argumento = `Resumindo: ${p.nome} é ${sinopse}. ${formato}`;
+  }
+  const dataEnvio = ultEnvio ? fmtD(ultEnvio.at) : null;
+  const aprov = (p.aprovacoes || []).filter(Boolean);
+  switch (obj) {
+    case 'decisor': assunto = `Quem avalia projetos culturais na ${emp}?`; pedido = `Você consegue me indicar quem avalia projetos de patrocínio cultural na ${emp}?`; break;
+    case 'proposta': {
+      assunto = `${p.nome}: proposta de circulação para a ${emp}`;
+      const m = (p.materiais || [])[0];
+      pedido = `Como combinamos, segue a apresentação do ${p.nome} com a proposta de circulação.` + (m ? `\nMaterial: ${m.nome}${m.link ? ' (' + m.link + ')' : ''}` : '') + `\n\nQual seria o melhor próximo passo do lado da ${emp}?`;
+      if (m) usou.push('Material aprovado: ' + m.nome); else pend.push('Nenhum material aprovado cadastrado em Projetos: anexe a apresentação antes de enviar');
+      break; }
+    case 'followup': assunto = `Sobre ${p.nome} e a ${emp}`; pedido = `Voltando ao meu e-mail${dataEnvio ? ' de ' + dataEnvio : ''}: conseguiu ver a proposta? Se não for com você, pode me indicar quem cuida disso?`; if (!ultEnvio) pend.push('Não há envio anterior registrado para citar'); else usou.push('Histórico: primeiro envio em ' + dataEnvio); break;
+    case 'retomar': assunto = `Retomando a conversa sobre ${p.nome}`; pedido = `Conversamos${dataEnvio ? ' em ' + dataEnvio : ' anteriormente'} e combinamos retomar o assunto neste momento. Podemos conversar sobre o ${p.nome} agora?`; usou.push('Histórico da conversa anterior'); break;
+    default:
+      assunto = 'Uma história da Fórmula 1 para levar aos teatros e às escolas';
+      pedido = generico ? `Você consegue me indicar quem avalia projetos de patrocínio cultural na ${emp}?` : `É você quem avalia projetos de patrocínio na ${emp}? Se for, posso te mandar a apresentação com a proposta de circulação e as possibilidades de participação da marca?`;
+  }
+  if (aprov.length && !nada) { argumento += `\n\nInformações validadas do projeto: ${aprov.join('; ')}.`; usou.push('Aprovações validadas no cadastro do projeto'); }
+  if (!ct) pend.push('Sem contato com e-mail utilizável');
+  else if (generico && obj !== 'decisor') pend.push('Só há e-mail institucional: o pedido foi ajustado para pedir indicação');
+  const corpo = [sauda, abertura, argumento, pedido, `Um abraço,\n${p.assinatura}`].filter(Boolean).join('\n\n');
+  return { assunto, corpo, partes: { abertura: abertura || '(retomada de conversa)', argumento: argumento.split('\n')[0], pedido: pedido.split('\n')[0] }, usou, pend };
+}
+const gmailUrl = (to, su, body) => 'https://mail.google.com/mail/?view=cm&fs=1&authuser=romaatomica%40gmail.com&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(body);
+
+/* ---------- CSV ---------- */
+function parseCSV(txt) {
+  txt = txt.replace(/^﻿/, '');
+  const first = txt.split(/\r?\n/)[0] || '';
+  const sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some((x) => x.trim())) rows.push(row); row = []; }
+    else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); if (row.some((x) => x.trim())) rows.push(row); }
+  return rows;
+}
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const ALIAS = { cnpj: ['cnpj'], razao: ['razaosocial', 'razao', 'empresa', 'nome'], fantasia: ['nomefantasia', 'fantasia', 'marca'], site: ['site', 'website'], cidade: ['cidade', 'municipio'], uf: ['uf', 'estado'], setor: ['setor', 'segmento'], cluster: ['cluster'], porte: ['porte'], grupo: ['grupo', 'grupoeconomico'], email: ['email', 'emailcontato', 'e-mail'], contato: ['contato', 'nomecontato', 'pessoa'], cargo: ['cargo'], telefone: ['telefone', 'fone'], nota: ['nota', 'notas', 'observacoes', 'observacao', 'obs'], canal: ['canal', 'caminho', 'caminhodeentrada', 'caminhodeabordagem'], marcas: ['marcas'] };
+function importarCSV(txt) {
+  const rows = parseCSV(txt); if (rows.length < 2) return { erro: 'Arquivo vazio ou sem linhas de dados.' };
+  const head = rows[0].map(norm); const col = {};
+  Object.entries(ALIAS).forEach(([k, al]) => { const i = head.findIndex((h) => al.includes(h)); if (i >= 0) col[k] = i; });
+  if (col.razao === undefined && col.fantasia === undefined) return { erro: 'Não encontrei coluna de empresa (Razão social, Nome fantasia ou Empresa).' };
+  const get = (r, k) => (col[k] === undefined ? '' : (r[col[k]] || '').trim());
+  let novas = 0, mescladas = 0, semCnpj = 0, grupo = [];
+  rows.slice(1).forEach((r) => {
+    const cnpj = digits(get(r, 'cnpj')), nome = get(r, 'razao') || get(r, 'fantasia'); if (!nome) return;
+    let c = cnpj.length === 14 ? S.companies.find((x) => digits(x.cnpj) === cnpj) : null;
+    const clusterTxt = norm(get(r, 'cluster')); const cl = CLUSTERS.find((x) => norm(x.nome) === clusterTxt || x.id === clusterTxt);
+    const canal = norm(get(r, 'canal')); const canalKey = Object.keys(ENTRADAS).find((k) => norm(ENTRADAS[k]).includes(canal) && canal) || '';
+    const ct = get(r, 'email') ? { nome: get(r, 'contato') || 'Contato da planilha', cargo: get(r, 'cargo'), area: '', email: get(r, 'email'), tel: get(r, 'telefone'), origem: 'Planilha importada', verificado: null } : null;
+    if (c) {
+      mescladas++;
+      ['site', 'cidade', 'uf', 'setor', 'porte', 'grupo'].forEach((k) => { if (!c[k] && get(r, k)) c[k] = get(r, k); });
+      if (get(r, 'nota')) c.nota = (c.nota ? c.nota + '\n' : '') + get(r, 'nota');
+      if (ct && !c.contatos.some((x) => emailOf(x) === emailOf(ct))) c.contatos.push(ct);
+    } else {
+      if (!cnpj) semCnpj++;
+      c = emp({ cnpj: fmtCnpj(cnpj), razao: get(r, 'razao') || get(r, 'fantasia'), fantasia: get(r, 'fantasia'), site: get(r, 'site'), cidade: get(r, 'cidade'), uf: get(r, 'uf').toUpperCase(), setor: get(r, 'setor'), cluster: cl ? cl.id : '', porte: get(r, 'porte'), grupo: get(r, 'grupo'), marcas: get(r, 'marcas') ? get(r, 'marcas').split(/[;|]/).map((x) => x.trim()) : [], nota: get(r, 'nota'), exemplo: false, fonte: 'Planilha importada', contatos: ct ? [ct] : [] });
+      c.id = 'c' + uid(); c.sc = { setor: 5, iniciativas: 0, apoio: false, cultural: false, recente: false, publico: 0, modalidade: 0, calendario: 'nenhum' };
+      if (canalKey) c.entrada.tipo = canalKey;
+      S.companies.push(c); novas++;
+    }
+    if (c.grupo) { const irm = S.companies.filter((o) => o.id !== c.id && o.grupo === c.grupo); if (irm.length && !grupo.includes(c.grupo)) grupo.push(c.grupo); }
+  });
+  logChange(`Importou planilha: ${novas} novas, ${mescladas} mescladas por CNPJ`);
+  save();
+  return { novas, mescladas, semCnpj, grupo };
+}
+function toCSV(list) {
+  const cols = ['CNPJ', 'Razão social', 'Nome fantasia', 'Site', 'Cidade da sede', 'UF da sede', 'Situação', 'Setor', 'Cluster', 'Porte', 'Grupo', 'Marcas', 'Score', 'Cobertura da pesquisa', 'Canal', 'E-mail do contato', 'Contato', 'Etapa no funil', 'Responsável na Romã', 'Próxima ação', 'Retorno'];
+  const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [cols.map(q).join(';')];
+  list.forEach((c) => { const sc = score(c), o = oppR(c), ct = melhorContato(c) || {}; lines.push([fmtCnpj(c.cnpj), c.razao, c.fantasia, c.site, sedeCidade(c) || c.cidade, sedeUF(c), c.situacao, c.setor, (clusterOf(c) || {}).nome, c.porte, c.grupo, (c.marcas || []).join(' | '), sc.total, sc.cobertura + '%', ENTRADAS[c.entrada.tipo], ct.email, ct.nome, o.etapa ? ETAPAS[o.etapa - 1].nome : o.saida ? SAIDAS[o.saida] : '', o.resp, o.proxAcao, fmtD(o.retorno)].map(q).join(';')); });
+  return '﻿' + lines.join('\r\n');
+}

@@ -1,7 +1,10 @@
 /* Telas, ações e navegação. */
 const $ = (s, r = document) => r.querySelector(s);
 const SEL = new Set();
-let TAB = { emails: 'campanha', rel: 'cluster' };
+let TAB = { emails: 'campanha', rel: 'cluster', busca: 'receita' };
+const REC = { meta: null, uf: {}, cnae: null, erro: '' };
+const RC = { uf: 'SP', clusters: [], q: '', mun: '', capMin: 0, ocultar: true, limit: 100, sel: new Set() };
+const rowCluster = (r) => sugerirCluster(r[3]);
 let CAMP = null;
 const ICONS = {
   captacao: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -56,7 +59,7 @@ function render() {
   $('#app').innerHTML = `<aside class="side"><img class="logo" src="img/logo-rosa.png" alt="Romã Atômica"><div class="proj"><div class="rotulo muted">Projeto ativo</div><select id="projsel" aria-label="Projeto ativo">${projs}</select></div><nav class="nav" aria-label="Principal">${nav}</nav><div class="foot"><div><label for="usersel">Quem está usando</label><select id="usersel">${users}</select></div><div class="legenda">Remetente: romaatomica@gmail.com</div></div></aside><main id="main"></main>`;
   const v = { captacao: vCaptacao, buscar: vBuscar, base: vBase, empresa: vEmpresa, funil: vFunil, emails: vEmails, projetos: vProjetos, relatorios: vRelatorios }[r.name] || vCaptacao;
   $('#main').innerHTML = v(r);
-  if (r.name === 'buscar') fillRes(); document.title = 'Captação Romã Atômica | ' + p.nome; window.scrollTo(0, 0);
+  if (r.name === 'buscar') { if (TAB.busca === 'receita') fillRec(); else fillRes(); } document.title = 'Captação Romã Atômica | ' + p.nome; window.scrollTo(0, 0);
 }
 const rerender = () => { const y = window.scrollY; save(); render(); window.scrollTo(0, y); };
 
@@ -137,8 +140,63 @@ function bulkBar() {
 
 /* ------------------------------ 2. Buscar empresas ------------------------------ */
 function vBuscar() {
-  return `<div class="page-head"><div><h1>Buscar empresas</h1><p class="muted">Combine filtros para descobrir prospects por atividade, sede, porte, grupo e afinidade com o projeto.</p></div></div><div class="split">${filtros()}<div><div id="bulk"></div><div id="res"></div></div></div>`;
+  const t = TAB.busca;
+  const abas = `<div class="tabs" role="tablist"><button role="tab" aria-pressed="${t === 'receita'}" data-act="tabBusca" data-t="receita">Na base da Receita</button><button role="tab" aria-pressed="${t === 'base'}" data-act="tabBusca" data-t="base">Na minha base</button></div>`;
+  const cab = `<div class="page-head"><div><h1>Buscar empresas</h1><p class="muted">${t === 'receita' ? 'Descubra empresas novas por atividade, estado e porte na base pública de CNPJs da Receita Federal.' : 'Combine filtros para encontrar prospects entre as empresas que já estão na sua base.'}</p></div></div>`;
+  if (t === 'base') return cab + abas + `<div class="split">${filtros()}<div><div id="bulk"></div><div id="res"></div></div></div>`;
+  return cab + abas + `<div class="split">${filtrosRec()}<div><div id="bulk"></div><div id="res"></div></div></div>`;
 }
+function filtrosRec() {
+  const ufs = REC.meta ? Object.keys(REC.meta.ufs).sort() : [RC.uf];
+  const chk = (id, lab) => `<label class="chk"><input type="checkbox" data-rcc="${id}" ${RC.clusters.includes(id) ? 'checked' : ''}> ${esc(lab)}</label>`;
+  return `<div class="card filters"><h3>Filtros</h3>
+  <p class="legenda">${REC.meta ? `Base de ${REC.meta.mes.split('-').reverse().join('/')}, ${REC.meta.total.toLocaleString('pt-BR')} empresas ativas nos setores do projeto.` : 'Carregando a base...'}</p>
+  <div class="field"><label for="rcuf">UF da sede</label><select id="rcuf" data-rc="uf">${ufs.map((u) => `<option${u === RC.uf ? ' selected' : ''}>${u}</option>`).join('')}</select></div>
+  <div class="field"><label>Segmento (cluster)</label>${CLUSTERS.map((x) => chk(x.id, x.nome)).join('')}<div class="legenda">Sugerido pelo CNAE principal.</div></div>
+  <div class="field"><label for="rcq">Nome, CNPJ ou atividade</label><input id="rcq" data-rc="q" value="${esc(RC.q)}" placeholder="Ex.: autopeças, pneus, lubrificantes"></div>
+  <div class="field"><label for="rcm">Município</label><input id="rcm" data-rc="mun" value="${esc(RC.mun)}" placeholder="Ex.: Campinas"></div>
+  <div class="field"><label for="rcc">Capital social mínimo</label><select id="rcc" data-rc="capMin">${[[0, 'Qualquer'], [100000, 'R$ 100 mil'], [1000000, 'R$ 1 milhão'], [10000000, 'R$ 10 milhões'], [100000000, 'R$ 100 milhões']].map(([n, l]) => `<option value="${n}"${RC.capMin === n ? ' selected' : ''}>${l}</option>`).join('')}</select><div class="legenda">Capital social não é faturamento nem capacidade de patrocinar.</div></div>
+  <label class="chk"><input type="checkbox" data-rc="ocultar" ${RC.ocultar ? 'checked' : ''}> Ocultar quem já está na minha base</label>
+  <div class="row" style="margin-top:12px"><button class="mini sec" data-act="exemploRec">Autopeças, pneus e lubrificantes em SP</button></div></div>`;
+}
+async function carregarRec() {
+  try {
+    if (!REC.meta) { const r = await fetch('data/receita/meta.json'); if (!r.ok) throw new Error('meta'); REC.meta = await r.json(); const c = await fetch('data/receita/cnae.json'); REC.cnae = c.ok ? await c.json() : {}; }
+    if (!REC.uf[RC.uf]) { const r = await fetch('data/receita/' + RC.uf + '.json'); if (!r.ok) throw new Error('uf'); REC.uf[RC.uf] = (await r.json()).m; }
+    REC.erro = '';
+  } catch (e) { REC.erro = 'Não consegui carregar a base da Receita. Se você abriu o arquivo direto do computador, use o site publicado. Se já está no site, o índice ainda pode não ter sido gerado.'; }
+}
+function filtrarRec() {
+  const rows = REC.uf[RC.uf] || []; const q = norm(RC.q), mun = norm(RC.mun), jaTem = new Set(S.companies.map((c) => digits(c.cnpj)));
+  const out = [];
+  for (const r of rows) {
+    if (RC.capMin && r[5] < RC.capMin) continue;
+    if (RC.ocultar && jaTem.has(r[0])) continue;
+    if (RC.clusters.length && !RC.clusters.includes(rowCluster(r))) continue;
+    if (mun && !norm(r[4]).includes(mun)) continue;
+    if (q && !(norm(r[1] + ' ' + r[2] + ' ' + r[0] + ' ' + ((REC.cnae || {})[r[3]] || '') + ' ' + r[3])).includes(q)) continue;
+    out.push(r);
+  }
+  return out.sort((a, b) => b[5] - a[5]);
+}
+async function fillRec() {
+  const el = $('#res'); if (!el) return; el.innerHTML = '<div class="card empty">Carregando a base da Receita...</div>';
+  await carregarRec(); if (!$('#res')) return;
+  const f = $('.filters'); if (f) f.outerHTML = filtrosRec();
+  if (REC.erro) { $('#res').innerHTML = `<div class="card empty">${esc(REC.erro)}</div>`; return; }
+  const list = filtrarRec(), jaTem = new Set(S.companies.map((c) => digits(c.cnpj))), vis = list.slice(0, RC.limit);
+  const linha = (r) => { const cl = CLUSTERS.find((x) => x.id === rowCluster(r)); const ja = jaTem.has(r[0]); return `<tr><td><input type="checkbox" data-act="recSel" data-id="${r[0]}" ${RC.sel.has(r[0]) ? 'checked' : ''} ${ja ? 'disabled' : ''} aria-label="Selecionar ${esc(tc(r[2] || r[1]))}"></td><td><b>${esc(tc(r[2] || r[1]))}</b><div class="legenda">${esc(tc(r[1]))}</div></td><td>${esc(fmtCnpj(r[0]))}</td><td>${esc(tc(r[4]))}/${RC.uf}</td><td>${esc(fmtCnae(r[3]))}<div class="legenda">${esc((REC.cnae || {})[r[3]] || '')}</div></td><td>${r[5] ? brl(r[5]) : '-'}</td><td>${cl ? esc(cl.nome) : '<span class="legenda">sem cluster</span>'}</td><td>${ja ? '<span class="tag ok">Na sua base</span>' : ''}</td></tr>`; };
+  $('#res').innerHTML = `<p class="legenda"><b>${list.length.toLocaleString('pt-BR')}</b> empresa(s) encontradas em ${RC.uf}. Mostrando ${vis.length}, ordenadas por capital social. Sede em ${RC.uf}, situação ativa, porte "demais" na Receita.</p><div class="tablewrap"><table><thead><tr><th></th><th>Empresa</th><th>CNPJ</th><th>Sede</th><th>Atividade principal</th><th>Capital social</th><th>Cluster sugerido</th><th></th></tr></thead><tbody>${vis.map(linha).join('') || '<tr><td colspan="8" class="empty">Nenhuma empresa com esses filtros.</td></tr>'}</tbody></table></div>${list.length > vis.length ? `<div style="margin-top:12px"><button class="sec" data-act="recMais">Mostrar mais 100</button></div>` : ''}`;
+  $('#bulk').innerHTML = RC.sel.size ? `<div class="banner" style="position:sticky;top:8px;z-index:5;border:2px solid var(--rosa)"><span><b>${RC.sel.size}</b> selecionada(s)</span><span class="row"><button class="mini" data-act="recAdd">Adicionar à minha base</button><button class="mini ghost" data-act="recLimpa">Limpar seleção</button></span></div>` : '';
+}
+function empDeLinhaRec(r) {
+  const desc = (REC.cnae || {})[r[3]] || ''; const ini = r[7] && r[7].length === 8 ? `${r[7].slice(0, 4)}-${r[7].slice(4, 6)}-${r[7].slice(6, 8)}` : '';
+  const c = emp({ cnpj: fmtCnpj(r[0]), razao: tc(r[1]), fantasia: r[2] ? tc(r[2]) : '', cidade: tc(r[4]), uf: RC.uf, cnae: fmtCnae(r[3]), cnaeDesc: desc, setor: tc(desc.split(',')[0]), cluster: sugerirCluster(r[3]), capital: r[5], inicio: ini, matriz: true, situacao: 'Ativa', porte: r[6] === '3069' ? '' : 'Médio ou grande', fonte: 'Receita Federal, Dados Abertos do CNPJ (' + REC.meta.mes.split('-').reverse().join('/') + ')' });
+  c.cadastro = { fonte: 'Receita Federal, Dados Abertos do CNPJ', em: REC.meta.gerado }; c.id = 'c' + uid();
+  c.sc = { setor: 5, iniciativas: 0, apoio: false, cultural: false, recente: false, publico: 0, modalidade: 0, calendario: 'nenhum' };
+  return c;
+}
+
 function cardCo(c) {
   const sc = score(c), cn = canalRec(c), ct = (c.contatos || []).length;
   return `<div class="card cardco" style="margin-bottom:12px"><div><input type="checkbox" data-act="sel" data-id="${c.id}" ${SEL.has(c.id) ? 'checked' : ''} aria-label="Selecionar ${esc(nomeC(c))}"></div>
@@ -421,6 +479,12 @@ const ACT = {
   salvarF: () => askForm('Salvar filtro', [{ n: 'nome', l: 'Nome do filtro', req: true }], (v) => { S.saved.push({ nome: v.nome, f: clone(F) }); save(); render(); }),
   usarF: (d, e) => { e.preventDefault(); F = Object.assign(clone(F0), clone(S.saved[Number(d.i)].f)); render(); },
   delF: (d, e) => { e.preventDefault(); S.saved.splice(Number(d.i), 1); save(); render(); },
+  tabBusca: (d) => { TAB.busca = d.t; render(); },
+  exemploRec: () => { RC.uf = 'SP'; RC.clusters = ['cadeia']; RC.q = ''; RC.mun = ''; RC.capMin = 1000000; render(); },
+  recSel: (d, e) => { e.target.checked ? RC.sel.add(d.id) : RC.sel.delete(d.id); fillRec(); },
+  recLimpa: () => { RC.sel.clear(); fillRec(); },
+  recMais: () => { RC.limit += 100; fillRec(); },
+  recAdd: () => { let n = 0; const novos = []; RC.sel.forEach((cn) => { if (S.companies.some((x) => digits(x.cnpj) === cn)) return; const r = (REC.uf[RC.uf] || []).find((x) => x[0] === cn); if (r) { const c = empDeLinhaRec(r); S.companies.push(c); novos.push(c.id); n++; } }); RC.sel.clear(); logChange(`Adicionou ${n} empresa(s) da base da Receita`); save(); toast(`${n} empresa(s) adicionadas à sua base. Atualizando pelo cadastro online...`); fillRec(); rodarEnriquecimento(novos); },
   novaEmp: () => novaEmp(),
   porLista: () => porLista(),
   enrSel: () => { const ids = [...SEL]; SEL.clear(); rodarEnriquecimento(ids); },
@@ -465,6 +529,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.dataset.rc || t.dataset.rcc) return setRC(t);
   if (t.matches('input[type=checkbox][data-act],select[data-act]') && ACT[t.dataset.act]) return ACT[t.dataset.act](t.dataset, e);
   if (t.id === 'usersel') { S.user = t.value; save(); render(); }
   else if (t.id === 'projsel') { S.project = t.value; CAMP = null; SEL.clear(); rerender(); }
@@ -475,8 +540,13 @@ document.addEventListener('change', (e) => {
   else if (t.id === 'prevc') { CAMP_PREV = t.value; render(); }
   else if (t.id === 'csvfile' && t.files[0]) { const rd = new FileReader(); rd.onload = () => { const r = importarCSV(String(rd.result)); if (r.erro) { toast(r.erro); return; } render(); modal(`<h3>Importação concluída</h3><p><b>${r.novas}</b> empresas novas e <b>${r.mescladas}</b> mescladas por CNPJ, sem duplicar histórico.</p>${r.semCnpj ? `<p class="legenda">${r.semCnpj} linha(s) sem CNPJ: confira se não repetem empresas já cadastradas.</p>` : ''}${r.grupo.length ? `<p class="legenda">Marcas do mesmo grupo detectadas: ${r.grupo.map(esc).join(', ')}.</p>` : ''}<div class="row"><button data-act="enrImp">Completar pela Receita</button><button class="sec" data-act="close">Agora não</button></div>`); window.__imp = r.ids; }; rd.readAsText(t.files[0], 'utf-8'); t.value = ''; }
 });
-document.addEventListener('input', (e) => { const t = e.target; if (t.dataset.f === 'q' || t.dataset.f === 'grupo' || t.dataset.f === 'scoreMin') { if (t.dataset.f === 'scoreMin') $('#fscv').textContent = t.value; setF(t, true); } });
-let deb;
+document.addEventListener('input', (e) => { const t = e.target; if (t.dataset.rc === 'q' || t.dataset.rc === 'mun') return setRC(t, true); if (t.dataset.f === 'q' || t.dataset.f === 'grupo' || t.dataset.f === 'scoreMin') { if (t.dataset.f === 'scoreMin') $('#fscv').textContent = t.value; setF(t, true); } });
+let deb, debR;
+function setRC(t, soft) {
+  if (t.dataset.rcc) RC.clusters = t.checked ? [...RC.clusters, t.dataset.rcc] : RC.clusters.filter((x) => x !== t.dataset.rcc);
+  else { const k = t.dataset.rc; RC[k] = t.type === 'checkbox' ? t.checked : k === 'capMin' ? Number(t.value) : t.value; }
+  RC.limit = 100; clearTimeout(debR); debR = setTimeout(() => { const keep = soft && document.activeElement && document.activeElement.id; const pos = keep ? document.activeElement.selectionStart : 0; fillRec().then(() => { if (keep) { const el = document.getElementById(keep); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) { /* ok */ } } } }); }, soft ? 250 : 0);
+}
 function setF(t, soft) {
   const k = t.dataset.f;
   if (t.type === 'checkbox' && Array.isArray(F[k])) F[k] = t.checked ? [...F[k], t.value] : F[k].filter((x) => x !== t.value);

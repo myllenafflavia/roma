@@ -211,22 +211,26 @@ function importarCSV(txt) {
   const head = rows[0].map(norm); const col = {};
   Object.entries(ALIAS).forEach(([k, al]) => { const i = head.findIndex((h) => al.includes(h)); if (i >= 0) col[k] = i; });
   if (col.razao === undefined && col.fantasia === undefined) return { erro: 'Não encontrei coluna de empresa (Razão social, Nome fantasia ou Empresa).' };
-  const get = (r, k) => (col[k] === undefined ? '' : (r[col[k]] || '').trim());
+  const SEM = /^(n[aã]o encontrad[oa]|n\/?d|n[aã]o informado|sem e-?mail|-|—)$/i;
+  const get = (r, k) => { const v = col[k] === undefined ? '' : (r[col[k]] || '').trim(); return k !== 'nota' && SEM.test(v) ? '' : v; };
+  const areaDe = (nota) => { const t = norm((nota || '').split('|')[0]); return t.startsWith('patroc') ? 'Patrocínios' : t.startsWith('imprensa') ? 'Comunicação' : t.startsWith('institucional') ? 'Institucional' : ''; };
+  const origemDe = (nota) => { const u = (nota || '').match(/https?:\/\/[^\s|]+/), d = (nota || '').match(/Consulta (\d{2}\/\d{2}\/\d{4})/); return 'Planilha importada' + (u ? ': ' + u[0] : '') + (d ? ' (consulta ' + d[1] + ')' : ''); };
   let novas = 0, mescladas = 0, semCnpj = 0, grupo = []; const ids = [];
   rows.slice(1).forEach((r) => {
     const cnpj = digits(get(r, 'cnpj')), nome = get(r, 'razao') || get(r, 'fantasia'); if (!nome) return;
     let c = cnpj.length === 14 ? S.companies.find((x) => digits(x.cnpj) === cnpj) : null;
     const clusterTxt = norm(get(r, 'cluster')); const cl = CLUSTERS.find((x) => norm(x.nome) === clusterTxt || x.id === clusterTxt);
     const canal = norm(get(r, 'canal')); const canalKey = Object.keys(ENTRADAS).find((k) => norm(ENTRADAS[k]).includes(canal) && canal) || '';
-    const ct = get(r, 'email') ? { nome: get(r, 'contato') || 'Contato da planilha', cargo: get(r, 'cargo'), area: '', email: get(r, 'email'), tel: get(r, 'telefone'), origem: 'Planilha importada', verificado: null } : null;
+    const nomes = get(r, 'contato').split(' / '), cargos = get(r, 'cargo').split(' / ');
+    const cts = (get(r, 'email') || get(r, 'contato') ? (nomes.length > 1 && !get(r, 'email') ? nomes : [get(r, 'contato')]) : []).map((n, i) => ({ nome: n || 'Contato da planilha', cargo: nomes.length > 1 && cargos.length === nomes.length ? cargos[i] : get(r, 'cargo'), area: areaDe(get(r, 'nota')), email: get(r, 'email'), tel: get(r, 'telefone'), origem: origemDe(get(r, 'nota')), verificado: null }));
     if (c) {
       mescladas++;
       ['site', 'cidade', 'uf', 'setor', 'porte', 'grupo'].forEach((k) => { if (!c[k] && get(r, k)) c[k] = get(r, k); });
       if (get(r, 'nota')) c.nota = (c.nota ? c.nota + '\n' : '') + get(r, 'nota');
-      if (ct && !c.contatos.some((x) => emailOf(x) === emailOf(ct))) c.contatos.push(ct);
+      cts.forEach((ct) => { if (!c.contatos.some((x) => (ct.email ? emailOf(x) === emailOf(ct) : !emailOf(x) && x.nome === ct.nome))) c.contatos.push(ct); });
     } else {
       if (!cnpj) semCnpj++;
-      c = emp({ cnpj: fmtCnpj(cnpj), razao: get(r, 'razao') || get(r, 'fantasia'), fantasia: get(r, 'fantasia'), site: get(r, 'site'), cidade: get(r, 'cidade'), uf: get(r, 'uf').toUpperCase(), setor: get(r, 'setor'), cluster: cl ? cl.id : '', porte: get(r, 'porte'), grupo: get(r, 'grupo'), marcas: get(r, 'marcas') ? get(r, 'marcas').split(/[;|]/).map((x) => x.trim()) : [], nota: get(r, 'nota'), exemplo: false, fonte: 'Planilha importada', contatos: ct ? [ct] : [] });
+      c = emp({ cnpj: fmtCnpj(cnpj), razao: get(r, 'razao') || get(r, 'fantasia'), fantasia: get(r, 'fantasia'), site: get(r, 'site'), cidade: get(r, 'cidade'), uf: get(r, 'uf').toUpperCase(), setor: get(r, 'setor'), cluster: cl ? cl.id : '', porte: get(r, 'porte'), grupo: get(r, 'grupo'), marcas: get(r, 'marcas') ? get(r, 'marcas').split(/[;|]/).map((x) => x.trim()) : [], nota: get(r, 'nota'), exemplo: false, fonte: 'Planilha importada', contatos: cts });
       c.id = 'c' + uid(); c.sc = { setor: 5, iniciativas: 0, apoio: false, cultural: false, recente: false, publico: 0, modalidade: 0, calendario: 'nenhum' };
       if (canalKey) c.entrada.tipo = canalKey;
       S.companies.push(c); novas++;

@@ -1,0 +1,36 @@
+name: Coletar e-mails institucionais dos sites
+
+on:
+  workflow_dispatch:
+    inputs:
+      uf:
+        description: 'UF (ex.: SP)'
+        required: true
+        default: 'SP'
+      limite:
+        description: 'Quantas empresas, das de maior capital social'
+        required: true
+        default: '3000'
+
+permissions:
+  contents: write
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Coletar
+        run: python3 tools/coletar_emails_sites.py --uf "${{ inputs.uf }}" --limite "${{ inputs.limite }}"
+      - name: Publicar o resultado
+        run: |
+          git config user.name "captacao-bot"
+          git config user.email "captacao-bot@users.noreply.github.com"
+          git add docs/data/sites
+          git diff --cached --quiet || git commit -m "E-mails dos sites das empresas (${{ inputs.uf }})"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

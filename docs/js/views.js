@@ -165,6 +165,7 @@ async function carregarRec() {
   try {
     if (!REC.meta) { const r = await fetch('data/receita/meta.json'); if (!r.ok) throw new Error('meta'); REC.meta = await r.json(); const c = await fetch('data/receita/cnae.json'); REC.cnae = c.ok ? await c.json() : {}; }
     if (!REC.uf[RC.uf]) { const r = await fetch('data/receita/' + RC.uf + '.json'); if (!r.ok) throw new Error('uf'); REC.uf[RC.uf] = (await r.json()).m; }
+    if (!REC.site) REC.site = {}; if (REC.site[RC.uf] === undefined) { try { const r = await fetch('data/sites/' + RC.uf + '.json'); REC.site[RC.uf] = r.ok ? (await r.json()) : null; } catch (x) { REC.site[RC.uf] = null; } }
     REC.erro = '';
   } catch (e) { REC.erro = 'Não consegui carregar a base da Receita. Se você abriu o arquivo direto do computador, use o site publicado. Se já está no site, o índice ainda pode não ter sido gerado.'; }
 }
@@ -173,7 +174,7 @@ function filtrarRec() {
   const out = [];
   for (const r of rows) {
     if (RC.capMin && r[5] < RC.capMin) continue;
-    if (RC.soEmail && !r[8]) continue;
+    if (RC.soEmail && !r[8] && !emailsSite(r[0]).length) continue;
     if (RC.ocultar && jaTem.has(r[0])) continue;
     if (RC.clusters.length && !RC.clusters.includes(rowCluster(r))) continue;
     if (mun && !norm(r[4]).includes(mun)) continue;
@@ -188,15 +189,19 @@ async function fillRec() {
   const f = $('.filters'); if (f) f.outerHTML = filtrosRec();
   if (REC.erro) { $('#res').innerHTML = `<div class="card empty">${esc(REC.erro)}</div>`; return; }
   const list = filtrarRec(), jaTem = new Set(S.companies.map((c) => digits(c.cnpj))), vis = list.slice(0, RC.limit);
-  const linha = (r) => { const cl = CLUSTERS.find((x) => x.id === rowCluster(r)); const ja = jaTem.has(r[0]); return `<tr><td><input type="checkbox" data-act="recSel" data-id="${r[0]}" ${RC.sel.has(r[0]) ? 'checked' : ''} ${ja ? 'disabled' : ''} aria-label="Selecionar ${esc(tc(r[2] || r[1]))}"></td><td><b>${esc(tc(r[2] || r[1]))}</b><div class="legenda">${esc(tc(r[1]))}</div></td><td>${esc(fmtCnpj(r[0]))}</td><td>${esc(tc(r[4]))}/${RC.uf}</td><td>${esc(fmtCnae(r[3]))}<div class="legenda">${esc((REC.cnae || {})[r[3]] || '')}</div></td><td>${r[5] ? brl(r[5]) : '-'}</td><td>${cl ? esc(cl.nome) : '<span class="legenda">sem cluster</span>'}</td><td>${r[8] ? esc(r[8]) : '<span class="legenda">sem e-mail</span>'}${r[9] ? '<div class="legenda">' + esc(r[9]) + '</div>' : ''}</td><td>${ja ? '<span class="tag ok">Na sua base</span>' : ''}</td></tr>`; };
+  const linha = (r) => { const cl = CLUSTERS.find((x) => x.id === rowCluster(r)); const ja = jaTem.has(r[0]); return `<tr><td><input type="checkbox" data-act="recSel" data-id="${r[0]}" ${RC.sel.has(r[0]) ? 'checked' : ''} ${ja ? 'disabled' : ''} aria-label="Selecionar ${esc(tc(r[2] || r[1]))}"></td><td><b>${esc(tc(r[2] || r[1]))}</b><div class="legenda">${esc(tc(r[1]))}</div></td><td>${esc(fmtCnpj(r[0]))}</td><td>${esc(tc(r[4]))}/${RC.uf}</td><td>${esc(fmtCnae(r[3]))}<div class="legenda">${esc((REC.cnae || {})[r[3]] || '')}</div></td><td>${r[5] ? brl(r[5]) : '-'}</td><td>${cl ? esc(cl.nome) : '<span class="legenda">sem cluster</span>'}</td><td>${emailsSite(r[0]).map(([e, pg]) => `<div><a href="mailto:${esc(e)}">${esc(e)}</a> <span class="tag ok" title="${esc(pg)}">do site</span></div>`).join('')}${r[8] ? `<div class="legenda">${esc(r[8])} (cadastro)</div>` : (emailsSite(r[0]).length ? '' : '<span class="legenda">sem e-mail</span>')}${r[9] ? '<div class="legenda">' + esc(r[9]) + '</div>' : ''}</td><td>${ja ? '<span class="tag ok">Na sua base</span>' : ''}</td></tr>`; };
   $('#res').innerHTML = `<p class="legenda"><b>${list.length.toLocaleString('pt-BR')}</b> empresa(s) encontradas em ${RC.uf}. Mostrando ${vis.length}, ordenadas por capital social. Sede em ${RC.uf}, situação ativa, porte "demais" na Receita.</p><div class="tablewrap"><table><thead><tr><th></th><th>Empresa</th><th>CNPJ</th><th>Sede</th><th>Atividade principal</th><th>Capital social</th><th>Cluster sugerido</th><th>E-mail do cadastro</th><th></th></tr></thead><tbody>${vis.map(linha).join('') || '<tr><td colspan="9" class="empty">Nenhuma empresa com esses filtros.</td></tr>'}</tbody></table></div>${list.length > vis.length ? `<div style="margin-top:12px"><button class="sec" data-act="recMais">Mostrar mais 100</button></div>` : ''}`;
   $('#bulk').innerHTML = RC.sel.size ? `<div class="banner" style="position:sticky;top:8px;z-index:5;border:2px solid var(--rosa)"><span><b>${RC.sel.size}</b> selecionada(s)</span><span class="row"><button class="mini" data-act="recAdd">Adicionar à minha base</button><button class="mini ghost" data-act="recLimpa">Limpar seleção</button></span></div>` : '';
 }
+function emailsSite(cnpj) { const d = REC.site && REC.site[RC.uf]; return (d && d.e && d.e[cnpj]) || []; }
+function areaDoEmail(e) { const l = e.split('@')[0].toLowerCase(); return /patroc|sponsor/.test(l) ? 'Patrocínios' : /marketing|brand/.test(l) ? 'Marketing' : /imprensa|press|midia|comunica|assessoria|rp/.test(l) ? 'Comunicação' : /sustent|social|cultura|esporte/.test(l) ? 'Sustentabilidade e cultura' : 'Institucional'; }
 function empDeLinhaRec(r) {
   const desc = (REC.cnae || {})[r[3]] || ''; const ini = r[7] && r[7].length === 8 ? `${r[7].slice(0, 4)}-${r[7].slice(4, 6)}-${r[7].slice(6, 8)}` : '';
   const c = emp({ cnpj: fmtCnpj(r[0]), razao: tc(r[1]), fantasia: r[2] ? tc(r[2]) : '', cidade: tc(r[4]), uf: RC.uf, cnae: fmtCnae(r[3]), cnaeDesc: desc, setor: tc(desc.split(',')[0]), cluster: sugerirCluster(r[3]), capital: r[5], inicio: ini, matriz: true, situacao: 'Ativa', porte: r[6] === '3069' ? '' : 'Médio ou grande', fonte: 'Receita Federal, Dados Abertos do CNPJ (' + REC.meta.mes.split('-').reverse().join('/') + ')' });
   c.cadastro = { fonte: 'Receita Federal, Dados Abertos do CNPJ', em: REC.meta.gerado }; c.id = 'c' + uid();
-  if (r[8]) c.contatos.push({ nome: 'E-mail do cadastro na Receita', cargo: '', area: 'Institucional', email: r[8], tel: r[9] || '', origem: 'Cadastro da Receita Federal (' + REC.meta.mes.split('-').reverse().join('/') + '). Pode ser de terceiro; confirmar antes de enviar.', verificado: null });
+  const dtSite = REC.site && REC.site[RC.uf] ? fmtD(REC.site[RC.uf].coletado) : '';
+  emailsSite(r[0]).forEach(([e, pg]) => { c.contatos.push({ nome: 'E-mail publicado no site', cargo: '', area: areaDoEmail(e), email: e, tel: '', origem: 'Site da empresa: ' + pg + (dtSite ? ' (coletado em ' + dtSite + ')' : ''), verificado: null }); });
+  if (r[8] && !c.contatos.some((x) => x.email === r[8])) c.contatos.push({ nome: 'E-mail do cadastro na Receita', cargo: '', area: 'Institucional', email: r[8], tel: r[9] || '', origem: 'Cadastro da Receita Federal (' + REC.meta.mes.split('-').reverse().join('/') + '). Pode ser de terceiro; confirmar antes de enviar.', verificado: null });
   c.sc = { setor: 5, iniciativas: 0, apoio: false, cultural: false, recente: false, publico: 0, modalidade: 0, calendario: 'nenhum' };
   return c;
 }

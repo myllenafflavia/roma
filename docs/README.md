@@ -6,7 +6,7 @@ Plataforma de captação de patrocínios do projeto *Lella Ligeira*: inteligênc
 
 Abra `index.html` (ou a página publicada). Não há instalação nem servidor: tudo roda no navegador e os dados ficam salvos nele (localStorage). Use *Projetos > Exportar backup* para guardar uma cópia.
 
-Os dados que vêm de fábrica são **fictícios** e servem para demonstrar o fluxo. O botão *Limpar demonstração* remove tudo isso, e a planilha da Romã entra por *Base de prospects > Importar planilha* (CSV com colunas como CNPJ, Razão social, Nome fantasia, Setor, Cluster, E-mail, Contato, Cargo, Notas, Canal).
+A base começa vazia. A planilha da Romã entra por *Base de prospects > Importar planilha* (CSV com colunas como CNPJ, Razão social, Nome fantasia, Setor, Cluster, E-mail, Contato, Cargo, Notas, Canal). Os responsáveis são Paloma Rodrigues e Amara Hartmann.
 
 ## O que já funciona
 

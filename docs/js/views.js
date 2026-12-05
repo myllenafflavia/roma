@@ -3,7 +3,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const SEL = new Set();
 let TAB = { emails: 'campanha', rel: 'cluster', busca: 'receita' };
 const REC = { meta: null, uf: {}, cnae: null, erro: '' };
-const RC = { uf: 'SP', clusters: [], q: '', mun: '', capMin: 0, ocultar: true, limit: 100, sel: new Set() };
+const RC = { uf: 'SP', clusters: [], q: '', mun: '', capMin: 0, ocultar: true, soEmail: false, limit: 100, sel: new Set() };
 const rowCluster = (r) => sugerirCluster(r[3]);
 let CAMP = null;
 const ICONS = {
@@ -156,6 +156,8 @@ function filtrosRec() {
   <div class="field"><label for="rcq">Nome, CNPJ ou atividade</label><input id="rcq" data-rc="q" value="${esc(RC.q)}" placeholder="Ex.: autopeças, pneus, lubrificantes"></div>
   <div class="field"><label for="rcm">Município</label><input id="rcm" data-rc="mun" value="${esc(RC.mun)}" placeholder="Ex.: Campinas"></div>
   <div class="field"><label for="rcc">Capital social mínimo</label><select id="rcc" data-rc="capMin">${[[0, 'Qualquer'], [100000, 'R$ 100 mil'], [1000000, 'R$ 1 milhão'], [10000000, 'R$ 10 milhões'], [100000000, 'R$ 100 milhões']].map(([n, l]) => `<option value="${n}"${RC.capMin === n ? ' selected' : ''}>${l}</option>`).join('')}</select><div class="legenda">Capital social não é faturamento nem capacidade de patrocinar.</div></div>
+  <label class="chk"><input type="checkbox" data-rc="soEmail" ${RC.soEmail ? 'checked' : ''}> Só com e-mail no cadastro</label>
+  <p class="legenda">O e-mail do cadastro pode ser de terceiro. Confirme antes de enviar.</p>
   <label class="chk"><input type="checkbox" data-rc="ocultar" ${RC.ocultar ? 'checked' : ''}> Ocultar quem já está na minha base</label>
   <div class="row" style="margin-top:12px"><button class="mini sec" data-act="exemploRec">Autopeças, pneus e lubrificantes em SP</button></div></div>`;
 }
@@ -171,6 +173,7 @@ function filtrarRec() {
   const out = [];
   for (const r of rows) {
     if (RC.capMin && r[5] < RC.capMin) continue;
+    if (RC.soEmail && !r[8]) continue;
     if (RC.ocultar && jaTem.has(r[0])) continue;
     if (RC.clusters.length && !RC.clusters.includes(rowCluster(r))) continue;
     if (mun && !norm(r[4]).includes(mun)) continue;
@@ -185,14 +188,15 @@ async function fillRec() {
   const f = $('.filters'); if (f) f.outerHTML = filtrosRec();
   if (REC.erro) { $('#res').innerHTML = `<div class="card empty">${esc(REC.erro)}</div>`; return; }
   const list = filtrarRec(), jaTem = new Set(S.companies.map((c) => digits(c.cnpj))), vis = list.slice(0, RC.limit);
-  const linha = (r) => { const cl = CLUSTERS.find((x) => x.id === rowCluster(r)); const ja = jaTem.has(r[0]); return `<tr><td><input type="checkbox" data-act="recSel" data-id="${r[0]}" ${RC.sel.has(r[0]) ? 'checked' : ''} ${ja ? 'disabled' : ''} aria-label="Selecionar ${esc(tc(r[2] || r[1]))}"></td><td><b>${esc(tc(r[2] || r[1]))}</b><div class="legenda">${esc(tc(r[1]))}</div></td><td>${esc(fmtCnpj(r[0]))}</td><td>${esc(tc(r[4]))}/${RC.uf}</td><td>${esc(fmtCnae(r[3]))}<div class="legenda">${esc((REC.cnae || {})[r[3]] || '')}</div></td><td>${r[5] ? brl(r[5]) : '-'}</td><td>${cl ? esc(cl.nome) : '<span class="legenda">sem cluster</span>'}</td><td>${ja ? '<span class="tag ok">Na sua base</span>' : ''}</td></tr>`; };
-  $('#res').innerHTML = `<p class="legenda"><b>${list.length.toLocaleString('pt-BR')}</b> empresa(s) encontradas em ${RC.uf}. Mostrando ${vis.length}, ordenadas por capital social. Sede em ${RC.uf}, situação ativa, porte "demais" na Receita.</p><div class="tablewrap"><table><thead><tr><th></th><th>Empresa</th><th>CNPJ</th><th>Sede</th><th>Atividade principal</th><th>Capital social</th><th>Cluster sugerido</th><th></th></tr></thead><tbody>${vis.map(linha).join('') || '<tr><td colspan="8" class="empty">Nenhuma empresa com esses filtros.</td></tr>'}</tbody></table></div>${list.length > vis.length ? `<div style="margin-top:12px"><button class="sec" data-act="recMais">Mostrar mais 100</button></div>` : ''}`;
+  const linha = (r) => { const cl = CLUSTERS.find((x) => x.id === rowCluster(r)); const ja = jaTem.has(r[0]); return `<tr><td><input type="checkbox" data-act="recSel" data-id="${r[0]}" ${RC.sel.has(r[0]) ? 'checked' : ''} ${ja ? 'disabled' : ''} aria-label="Selecionar ${esc(tc(r[2] || r[1]))}"></td><td><b>${esc(tc(r[2] || r[1]))}</b><div class="legenda">${esc(tc(r[1]))}</div></td><td>${esc(fmtCnpj(r[0]))}</td><td>${esc(tc(r[4]))}/${RC.uf}</td><td>${esc(fmtCnae(r[3]))}<div class="legenda">${esc((REC.cnae || {})[r[3]] || '')}</div></td><td>${r[5] ? brl(r[5]) : '-'}</td><td>${cl ? esc(cl.nome) : '<span class="legenda">sem cluster</span>'}</td><td>${r[8] ? esc(r[8]) : '<span class="legenda">sem e-mail</span>'}${r[9] ? '<div class="legenda">' + esc(r[9]) + '</div>' : ''}</td><td>${ja ? '<span class="tag ok">Na sua base</span>' : ''}</td></tr>`; };
+  $('#res').innerHTML = `<p class="legenda"><b>${list.length.toLocaleString('pt-BR')}</b> empresa(s) encontradas em ${RC.uf}. Mostrando ${vis.length}, ordenadas por capital social. Sede em ${RC.uf}, situação ativa, porte "demais" na Receita.</p><div class="tablewrap"><table><thead><tr><th></th><th>Empresa</th><th>CNPJ</th><th>Sede</th><th>Atividade principal</th><th>Capital social</th><th>Cluster sugerido</th><th>E-mail do cadastro</th><th></th></tr></thead><tbody>${vis.map(linha).join('') || '<tr><td colspan="9" class="empty">Nenhuma empresa com esses filtros.</td></tr>'}</tbody></table></div>${list.length > vis.length ? `<div style="margin-top:12px"><button class="sec" data-act="recMais">Mostrar mais 100</button></div>` : ''}`;
   $('#bulk').innerHTML = RC.sel.size ? `<div class="banner" style="position:sticky;top:8px;z-index:5;border:2px solid var(--rosa)"><span><b>${RC.sel.size}</b> selecionada(s)</span><span class="row"><button class="mini" data-act="recAdd">Adicionar à minha base</button><button class="mini ghost" data-act="recLimpa">Limpar seleção</button></span></div>` : '';
 }
 function empDeLinhaRec(r) {
   const desc = (REC.cnae || {})[r[3]] || ''; const ini = r[7] && r[7].length === 8 ? `${r[7].slice(0, 4)}-${r[7].slice(4, 6)}-${r[7].slice(6, 8)}` : '';
   const c = emp({ cnpj: fmtCnpj(r[0]), razao: tc(r[1]), fantasia: r[2] ? tc(r[2]) : '', cidade: tc(r[4]), uf: RC.uf, cnae: fmtCnae(r[3]), cnaeDesc: desc, setor: tc(desc.split(',')[0]), cluster: sugerirCluster(r[3]), capital: r[5], inicio: ini, matriz: true, situacao: 'Ativa', porte: r[6] === '3069' ? '' : 'Médio ou grande', fonte: 'Receita Federal, Dados Abertos do CNPJ (' + REC.meta.mes.split('-').reverse().join('/') + ')' });
   c.cadastro = { fonte: 'Receita Federal, Dados Abertos do CNPJ', em: REC.meta.gerado }; c.id = 'c' + uid();
+  if (r[8]) c.contatos.push({ nome: 'E-mail do cadastro na Receita', cargo: '', area: 'Institucional', email: r[8], tel: r[9] || '', origem: 'Cadastro da Receita Federal (' + REC.meta.mes.split('-').reverse().join('/') + '). Pode ser de terceiro; confirmar antes de enviar.', verificado: null });
   c.sc = { setor: 5, iniciativas: 0, apoio: false, cultural: false, recente: false, publico: 0, modalidade: 0, calendario: 'nenhum' };
   return c;
 }

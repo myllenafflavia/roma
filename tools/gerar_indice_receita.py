@@ -104,6 +104,10 @@ def email_ok(e):
     # cadastros feitos pelo escritório de contabilidade não levam a ninguém da empresa
     if any(t in e for t in ('contab', 'contador', 'contabil', 'assessoria', 'escritorio')):
         return ''
+    # caixas de áreas que não decidem patrocínio
+    local = e.split('@')[0]
+    if any(t in local for t in ('fiscal', 'faturamento', 'juridico', 'financeiro', 'nfe', 'cobranca', 'rh', 'dp', 'folha', 'tributario', 'fornecedor', 'compras', 'fatura')):
+        return ''
     return e
 
 

@@ -212,7 +212,7 @@ function importarCSV(txt) {
   Object.entries(ALIAS).forEach(([k, al]) => { const i = head.findIndex((h) => al.includes(h)); if (i >= 0) col[k] = i; });
   if (col.razao === undefined && col.fantasia === undefined) return { erro: 'Não encontrei coluna de empresa (Razão social, Nome fantasia ou Empresa).' };
   const get = (r, k) => (col[k] === undefined ? '' : (r[col[k]] || '').trim());
-  let novas = 0, mescladas = 0, semCnpj = 0, grupo = [];
+  let novas = 0, mescladas = 0, semCnpj = 0, grupo = []; const ids = [];
   rows.slice(1).forEach((r) => {
     const cnpj = digits(get(r, 'cnpj')), nome = get(r, 'razao') || get(r, 'fantasia'); if (!nome) return;
     let c = cnpj.length === 14 ? S.companies.find((x) => digits(x.cnpj) === cnpj) : null;
@@ -231,11 +231,12 @@ function importarCSV(txt) {
       if (canalKey) c.entrada.tipo = canalKey;
       S.companies.push(c); novas++;
     }
+    ids.push(c.id);
     if (c.grupo) { const irm = S.companies.filter((o) => o.id !== c.id && o.grupo === c.grupo); if (irm.length && !grupo.includes(c.grupo)) grupo.push(c.grupo); }
   });
   logChange(`Importou planilha: ${novas} novas, ${mescladas} mescladas por CNPJ`);
   save();
-  return { novas, mescladas, semCnpj, grupo };
+  return { novas, mescladas, semCnpj, grupo, ids };
 }
 function toCSV(list) {
   const cols = ['CNPJ', 'Razão social', 'Nome fantasia', 'Site', 'Cidade da sede', 'UF da sede', 'Situação', 'Setor', 'Cluster', 'Porte', 'Grupo', 'Marcas', 'Score', 'Cobertura da pesquisa', 'Canal', 'E-mail do contato', 'Contato', 'Etapa no funil', 'Responsável na Romã', 'Próxima ação', 'Retorno'];
@@ -243,4 +244,87 @@ function toCSV(list) {
   const lines = [cols.map(q).join(';')];
   list.forEach((c) => { const sc = score(c), o = oppR(c), ct = melhorContato(c) || {}; lines.push([fmtCnpj(c.cnpj), c.razao, c.fantasia, c.site, sedeCidade(c) || c.cidade, sedeUF(c), c.situacao, c.setor, (clusterOf(c) || {}).nome, c.porte, c.grupo, (c.marcas || []).join(' | '), sc.total, sc.cobertura + '%', ENTRADAS[c.entrada.tipo], ct.email, ct.nome, o.etapa ? ETAPAS[o.etapa - 1].nome : o.saida ? SAIDAS[o.saida] : '', o.resp, o.proxAcao, fmtD(o.retorno)].map(q).join(';')); });
   return '﻿' + lines.join('\r\n');
+}
+
+/* ---------- cadastro público por CNPJ (Receita Federal, via BrasilAPI) ---------- */
+function cnpjDV(b) {
+  const calc = (s, w) => { const r = s.split('').reduce((a, d, i) => a + Number(d) * w[i], 0) % 11; return r < 2 ? 0 : 11 - r; };
+  const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2], w2 = [6].concat(w1);
+  const d1 = calc(b, w1); return '' + d1 + calc(b + d1, w2);
+}
+const cnpjValido = (v) => { const d = digits(v); return d.length === 14 && !/^(\d)\1+$/.test(d) && cnpjDV(d.slice(0, 12)) === d.slice(12); };
+const cnpjMatriz = (v) => { const b = digits(v).slice(0, 8) + '0001'; return b + cnpjDV(b); };
+const fmtCnae = (n) => { const d = String(n).padStart(7, '0'); return d.replace(/(\d{4})(\d)(\d{2})/, '$1-$2/$3'); };
+function tc(s) {
+  const peq = ['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'para'], sig = ['SA', 'S.A.', 'S/A', 'LTDA', 'ME', 'EPP', 'EIRELI', 'MEI', 'SP', 'RJ', 'ONG'];
+  return String(s || '').toLowerCase().split(/\s+/).filter(Boolean).map((w, i) => { const u = w.toUpperCase(); if (sig.includes(u) || /^\([a-z]{2}\)$/.test(w)) return u; if (i && peq.includes(w)) return w; return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+}
+const PORTE_API = { 'MICRO EMPRESA': 'Micro', 'EMPRESA DE PEQUENO PORTE': 'Pequeno', 'DEMAIS': 'Médio ou grande' };
+const SIT_API = { ATIVA: 'Ativa', BAIXADA: 'Baixada', INAPTA: 'Inapta', SUSPENSA: 'Suspensa', NULA: 'Nula' };
+const _cacheCnpj = {};
+async function buscaCNPJ(v) {
+  const d = digits(v); if (!cnpjValido(d)) return { erro: 'invalido' };
+  if (_cacheCnpj[d]) return { ok: _cacheCnpj[d] };
+  for (let t = 0; t < 2; t++) {
+    try {
+      const r = await fetch('https://brasilapi.com.br/api/cnpj/v1/' + d);
+      if (r.status === 404) return { erro: 'nao_encontrado' };
+      if (r.status === 429 || r.status >= 500) { await new Promise((ok) => setTimeout(ok, 2500)); continue; }
+      if (!r.ok) return { erro: 'falha' };
+      return { ok: (_cacheCnpj[d] = await r.json()) };
+    } catch (e) { return { erro: 'rede' }; }
+  }
+  return { erro: 'limite' };
+}
+function patchDoCadastro(j) {
+  return {
+    razao: tc(j.razao_social), fantasia: j.nome_fantasia ? tc(j.nome_fantasia) : '', cnae: j.cnae_fiscal ? fmtCnae(j.cnae_fiscal) : '', cnaeDesc: j.cnae_fiscal_descricao || '',
+    cnaeSec: (j.cnaes_secundarios || []).filter((x) => x.codigo).map((x) => fmtCnae(x.codigo) + ' ' + x.descricao),
+    situacao: SIT_API[(j.descricao_situacao_cadastral || '').toUpperCase()] || tc(j.descricao_situacao_cadastral), matriz: Number(j.identificador_matriz_filial) === 1,
+    cidade: tc(j.municipio), uf: (j.uf || '').toUpperCase(), porte: PORTE_API[(j.porte || '').toUpperCase()] || '', capital: j.capital_social, natureza: j.natureza_juridica || '', inicio: j.data_inicio_atividade || '',
+  };
+}
+/* Sugestão de cluster pelo CNAE (divisão ou grupo). O time confirma na ficha. */
+function sugerirCluster(cnae) {
+  const d = digits(cnae); const g4 = d.slice(0, 4), g2 = d.slice(0, 2);
+  if (['2910', '2920', '2930', '4511', '7711', '4921', '4922'].includes(g4) && g4 !== '2930') return 'montadoras';
+  if (['2211', '2212', '1921', '1922', '1931', '1932', '2945', '2949', '2950', '4530', '4541', '4731', '4732', '2751', '2740', '2930'].includes(g4)) return 'cadeia';
+  if (g4 === '9312' || g4 === '9313' || g4 === '9319' || g4 === '7740' || g4 === '4763') return 'esporte';
+  if (['64', '65', '66'].includes(g2)) return 'financas';
+  if (g2 === '85' || g4 === '5811' || g4 === '5819') return 'educacao';
+  if (['35', '36', '49', '50', '51', '52', '53'].includes(g2)) return 'energia';
+  if (['58', '59', '60', '61', '63'].includes(g2)) return 'comunicacao';
+  if (['62', '25', '26', '27', '28', '33', '71'].includes(g2)) return 'engenharia';
+  if (['10', '11', '14', '20', '47', '56'].includes(g2)) return 'consumo';
+  if (g4 === '9430' || g4 === '9499') return 'institutos';
+  return '';
+}
+async function enriquecerEmpresa(c) {
+  const r = await buscaCNPJ(c.cnpj); if (!r.ok) return r;
+  const p = patchDoCadastro(r.ok);
+  const antes = { razao: c.razao, situacao: c.situacao };
+  const vazio = (k) => !c[k];
+  c.razao = p.razao || c.razao; if (vazio('fantasia')) c.fantasia = p.fantasia;
+  ['cnae', 'cnaeDesc', 'situacao', 'porte', 'capital', 'natureza', 'inicio'].forEach((k) => { if (p[k] !== '' && p[k] != null) c[k] = p[k]; });
+  c.cnaeSec = p.cnaeSec; c.matriz = p.matriz; c.cidade = p.cidade || c.cidade; c.uf = p.uf || c.uf;
+  if (!p.matriz) { const m = await buscaCNPJ(cnpjMatriz(c.cnpj)); if (m.ok) { c.sedeUF = (m.ok.uf || '').toUpperCase(); c.sedeCidade = tc(m.ok.municipio); } }
+  else { c.sedeUF = ''; c.sedeCidade = ''; }
+  if (!c.setor) c.setor = tc((p.cnaeDesc || '').split(',')[0]);
+  let sug = false; if (!c.cluster) { const s = sugerirCluster(p.cnae); if (s) { c.cluster = s; sug = true; } }
+  c.cadastro = { fonte: 'Receita Federal, via BrasilAPI', em: HOJE };
+  if (!c.fonte || ['Planilha importada', 'Cadastro manual', 'Lista de CNPJs'].includes(c.fonte)) c.fonte = (c.fonte ? c.fonte + ' + ' : '') + 'Receita Federal via BrasilAPI, consultado em ' + fmtD(HOJE);
+  logChange(`${nomeC(c)}: dados cadastrais atualizados pelo CNPJ${sug ? ' (cluster sugerido pelo CNAE, confirme)' : ''}`);
+  return { ok: true, sug, mudouSit: antes.situacao !== c.situacao };
+}
+async function enriquecerLote(ids, onProgress) {
+  const res = { ok: 0, nao: 0, invalido: 0, falha: 0, sug: 0 };
+  for (let i = 0; i < ids.length; i++) {
+    const c = byId(ids[i]); if (!c) continue;
+    onProgress && onProgress(i + 1, ids.length, nomeC(c));
+    if (!cnpjValido(c.cnpj)) { res.invalido++; continue; }
+    const r = await enriquecerEmpresa(c);
+    if (r.ok) { res.ok++; if (r.sug) res.sug++; } else if (r.erro === 'nao_encontrado') res.nao++; else res.falha++;
+    save(); await new Promise((ok) => setTimeout(ok, 350));
+  }
+  return res;
 }

@@ -16,7 +16,15 @@ Minha captação, Buscar empresas (filtros combinados, sede distinta de filial),
 
 A base consulta o cadastro público da Receita Federal por CNPJ, via BrasilAPI: razão social, nome fantasia, situação cadastral, CNAE principal e secundários, porte, matriz ou filial, município e UF, natureza jurídica e capital social. Para filiais, a plataforma consulta também a matriz e registra a UF da sede, que é o que o filtro de sede usa. Pode ser feito ao cadastrar uma empresa, ao colar uma lista de CNPJs, ao importar uma planilha ou na ficha. Cada empresa guarda a fonte e a data da consulta, e o cluster é sugerido pelo CNAE para a equipe confirmar.
 
-O que essa fonte **não** entrega, e continua sendo pesquisa manual com fonte registrada: histórico de patrocínio, iniciativas culturais, contatos de marketing e patrocínios, política de apoio e calendário de seleção. Também não existe busca por critério (por exemplo, todas as fabricantes de autopeças de SP): a fonte responde só por CNPJ. Descobrir empresas por critério exige um provedor de inteligência empresarial licenciado ou a base completa da Receita em um servidor.
+### Buscar empresas por critério
+
+A aba "Na base da Receita", em Buscar empresas, pesquisa um índice gerado a partir dos dados abertos de CNPJ da Receita Federal (265 mil empresas, uma lista por estado). Filtros: UF da sede, segmento, nome, CNPJ ou atividade, município e capital social mínimo. Cada resultado pode ser adicionado à base e depois completado pela consulta por CNPJ.
+
+O que entra no índice: matrizes ativas, com atividade principal em setores de interesse do projeto, porte "demais" e capital social de pelo menos R$ 100 mil (mais fundações privadas). Por isso a busca devolve a sede, não as filiais, e capital social não é faturamento nem capacidade de patrocinar. Telefone e e-mail do cadastro não entram, porque muitas vezes são do escritório de contabilidade.
+
+Para atualizar, rode todo mês `python3 tools/gerar_indice_receita.py --mes AAAA-MM --saida docs/data/receita --trabalho <pasta temporária>` (cerca de 12 minutos e 15 GB de download) e publique a pasta `docs/data/receita`.
+
+O que nenhuma fonte pública entrega, e continua sendo pesquisa manual com fonte registrada: histórico de patrocínio, iniciativas culturais, contatos de marketing e patrocínios, política de apoio e calendário de seleção.
 
 ## O que ainda depende de um servidor
 

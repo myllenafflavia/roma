@@ -7,6 +7,7 @@ const CHAVE = 'troque-esta-chave';
 const ABA_ESTADO = '_estado';
 
 function doGet(e) {
+  if (!e || !e.parameter) return json_({ ok: false, erro: 'Rode pelo site, nao pelo botao Executar do editor.' });
   if ((e.parameter.chave || '') !== CHAVE) return json_({ ok: false, erro: 'chave' });
   const sh = SpreadsheetApp.getActive().getSheetByName(ABA_ESTADO);
   if (!sh || sh.getLastRow() < 2) return json_({ ok: true, vazio: true });
@@ -16,6 +17,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  if (!e || !e.postData) return json_({ ok: false, erro: 'Rode pelo site, nao pelo botao Executar do editor.' });
   const d = JSON.parse(e.postData.contents);
   if (d.chave !== CHAVE) return json_({ ok: false, erro: 'chave' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);

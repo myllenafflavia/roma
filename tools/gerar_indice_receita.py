@@ -4,8 +4,8 @@
 Uso:  python3 tools/gerar_indice_receita.py --mes 2026-11 --saida docs/data/receita --trabalho /caminho/temporario
 
 O que entra no índice: matrizes com situação ativa, atividade principal (CNAE) em um dos setores de interesse
-do projeto, porte "demais" com capital social de pelo menos R$ 100 mil (ou fundações privadas). Telefones e e-mails do cadastro não entram: muitas vezes
-são do escritório de contabilidade. A saída é um arquivo JSON por UF, para o site carregar só o estado escolhido.
+do projeto, porte "demais" com capital social de pelo menos R$ 100 mil (ou fundações privadas). O e-mail e o telefone do cadastro entram, mas e-mails que
+parecem de escritório de contabilidade são descartados (muitos cadastros usam o do contador). A saída é um arquivo JSON por UF, para o site carregar só o estado escolhido.
 Os zips baixados ficam em --trabalho (apague depois). Rode de novo todo mês, quando a Receita publica a base nova.
 """
 import argparse, json, os, subprocess, sys, time, zipfile
@@ -97,6 +97,21 @@ EMP = {}
 MUN = {}
 
 
+def email_ok(e):
+    e = e.strip().lower()
+    if '@' not in e or ' ' in e:
+        return ''
+    # cadastros feitos pelo escritório de contabilidade não levam a ninguém da empresa
+    if any(t in e for t in ('contab', 'contador', 'contabil', 'assessoria', 'escritorio')):
+        return ''
+    return e
+
+
+def fone(ddd, num):
+    ddd, num = ddd.strip(), num.strip()
+    return ('(%s) %s' % (ddd, num)) if ddd and num else ''
+
+
 def ler_estab(args):
     nome, mes, pasta = args
     z = baixar(nome, mes, pasta)
@@ -107,7 +122,7 @@ def ler_estab(args):
         e = EMP.get(p[0])
         if e is None or not cnae_ok(p[11]):
             continue
-        rows.append((p[0] + p[1] + p[2], e[0], p[4], p[11], p[19], MUN.get(p[20], ''), e[2], e[1], p[10]))
+        rows.append((p[0] + p[1] + p[2], e[0], p[4], p[11], p[19], MUN.get(p[20], ''), e[2], e[1], p[10], email_ok(p[27]) if len(p) > 27 else '', fone(p[21], p[22])))
     return rows
 
 
@@ -145,7 +160,7 @@ def main():
 
     por_uf = {}
     for r in rows:
-        por_uf.setdefault(r[4], []).append([r[0], r[1], r[2], r[3], r[5], r[6], r[7], r[8]])
+        por_uf.setdefault(r[4], []).append([r[0], r[1], r[2], r[3], r[5], r[6], r[7], r[8], r[9], r[10]])
     contagem = {}
     for uf, lst in por_uf.items():
         if not uf or len(uf) != 2:
@@ -153,7 +168,7 @@ def main():
         lst.sort(key=lambda x: x[1])
         contagem[uf] = len(lst)
         with open(os.path.join(a.saida, uf + '.json'), 'w', encoding='utf-8') as f:
-            json.dump({'mes': a.mes, 'uf': uf, 'campos': ['cnpj', 'razao', 'fantasia', 'cnae', 'municipio', 'capital', 'natureza', 'inicio'], 'm': lst}, f, ensure_ascii=False, separators=(',', ':'))
+            json.dump({'mes': a.mes, 'uf': uf, 'campos': ['cnpj', 'razao', 'fantasia', 'cnae', 'municipio', 'capital', 'natureza', 'inicio', 'email', 'tel'], 'm': lst}, f, ensure_ascii=False, separators=(',', ':'))
     usados = {r[3] for r in rows}
     with open(os.path.join(a.saida, 'cnae.json'), 'w', encoding='utf-8') as f:
         json.dump({c: cnae.get(c, '') for c in sorted(usados)}, f, ensure_ascii=False, separators=(',', ':'))

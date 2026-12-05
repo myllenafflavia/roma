@@ -44,7 +44,7 @@ async function baixarPlanilha(substituir) {
     const local = clone(cfg); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, j.estado); S.config = S.config || {}; S.config.planilha = Object.assign(local, { ultima: j.em });
     salvaLocal(); SYNC.pend = false; SYNC.status = 'Base carregada da planilha (alteração de ' + (j.quem || 'alguém') + ').'; if (typeof render === 'function') render();
     return true;
-  } catch (e) { SYNC.status = 'Sem conexão com a planilha.'; return false; }
+  } catch (e) { SYNC.status = 'Não consegui falar com a planilha. Confira se a URL termina em /exec e se a implantação está com acesso "Qualquer pessoa" (não "Qualquer pessoa com conta do Google").'; return false; }
 }
 function avisoConflito() {
   const j = SYNC.conflito || {};
@@ -61,7 +61,7 @@ function cardPlanilha() {
 document.addEventListener('DOMContentLoaded', () => { Object.assign(ACT, {
   planLigar: async () => {
     const url = $('#plurl').value.trim(), chave = $('#plch').value.trim();
-    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { toast('Cole a URL do app da Web do Apps Script (termina em /exec).'); return; }
+    if (!/^https:\/\/script\.google(usercontent)?\.com\/.*\/exec$/.test(url)) { toast(/\/dev$/.test(url) ? 'Essa é a URL de teste (/dev). Use a do app da Web, que termina em /exec.' : 'Cole a URL do app da Web do Apps Script (termina em /exec).'); return; }
     S.config.planilha = { url, chave, ultima: '' }; salvaLocal();
     const r = await baixarPlanilha(false);
     if (r === 'vazia' || (r && !S.companies.length)) { await enviarPlanilha(true); toast('Planilha ligada. Base enviada.'); }

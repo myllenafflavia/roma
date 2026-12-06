@@ -457,7 +457,8 @@ const BLOCOS: Palavra[][] = (() => {
   PAL.forEach((p, i) => {
     cur.push(p);
     const prox = PAL[i + 1];
-    if (cur.length >= 3 || /[.,!?…]$/.test(p[2]) || !prox || prox[0] - p[1] > 0.5) { out.push(cur); cur = []; }
+    if (prox && prox[2].includes('@') && cur.length) { out.push(cur); cur = []; return; }
+    if (cur.length >= 3 || p[2].includes('@') || /[.,!?…]$/.test(p[2]) || !prox || prox[0] - p[1] > 0.5) { out.push(cur); cur = []; }
   });
   return out;
 })();
@@ -475,7 +476,7 @@ const Legendas: React.FC = () => {
         const pop = spring({frame: Math.round((t - a) * FPS) + 1, fps: FPS, config: {damping: 10, mass: 0.4}});
         const forte = DESTAQUES.has(limpa(txt));
         return (
-          <span key={i} style={{fontFamily: fonte, fontSize: forte ? 78 : 70, fontWeight: 900, lineHeight: 1.15, letterSpacing: '-0.01em',
+          <span key={i} style={{fontFamily: fonte, fontSize: txt.length > 14 ? Math.min(70, Math.floor(1250 / txt.length)) : forte ? 78 : 70, whiteSpace: 'nowrap', fontWeight: 900, lineHeight: 1.15, letterSpacing: '-0.01em',
             color: cor.branco, padding: '0 14px', borderRadius: 14, background: ativo ? (forte ? cor.rosa : 'rgba(88,31,51,.88)') : 'transparent',
             fontStyle: forte ? 'italic' : 'normal', transform: `scale(${0.7 + pop * 0.3}) translateY(${(1 - pop) * 16}px)`,
             textShadow: ativo ? 'none' : '0 3px 0 rgba(42,13,24,.55), 0 0 24px rgba(42,13,24,.6)', display: 'inline-block'}}>

@@ -5,6 +5,7 @@ import {Capa} from './Capa';
 import {Edicao, DURACAO_EDICAO} from './Edicao';
 import {Edicao2, DURACAO_EDICAO2} from './Edicao2';
 import {FPS, TOTAL} from './roteiro';
+import {Card1, Card2, Card3, Card4, Card5, Card6} from './Carrossel';
 
 const pesos: [string, string][] = [
   ['Regular', '400'],
@@ -20,11 +21,13 @@ Promise.all(
     const f = new FontFace('Montserrat', `url(${staticFile(`fonts/Montserrat-${nome}.ttf`)})`, {weight: peso});
     return f.load().then((l) => document.fonts.add(l));
   })
-).then(() => continueRender(handle));
+).then(() => new FontFace('Caveat', `url(${staticFile('fonts/Caveat-500.woff2')})`, {weight: '400 700'}).load())
+ .then((l) => { document.fonts.add(l); continueRender(handle); });
 
 export const Root: React.FC = () => (
   <>
     <Composition id="Reels" component={Reels} durationInFrames={TOTAL} fps={FPS} width={1080} height={1920} />
+    {[Card1, Card2, Card3, Card4, Card5, Card6].map((C, i) => <Still key={i} id={`Natal${i + 1}`} component={C} width={1080} height={1350} />)}
     <Still id="Capa" component={Capa} width={1080} height={1920} />
     <Composition id="Edicao2" component={Edicao2} durationInFrames={DURACAO_EDICAO2} fps={30} width={1080} height={1920} />
     <Composition id="Edicao" component={Edicao} durationInFrames={DURACAO_EDICAO} fps={30} width={1080} height={1920} />

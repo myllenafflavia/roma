@@ -37,8 +37,8 @@ async function abrir(doLogin) {
   try { r = await supaIniciar(); }
   catch (e) {
     if (e.status === 401) { supaSair(); telaLogin('Sua sessão expirou. Entre de novo.'); return; }
-    if (S.companies.length) { SUPA.erro = 'Sem conexão com o banco: salvo neste aparelho'; entrar(); toast('Sem conexão com o banco. Você pode trabalhar; envio quando a conexão voltar.'); setTimeout(() => abrir(false), 30000); return; }
-    telaLogin('Não consegui ler a base no banco (' + (e.message || 'erro').slice(0, 120) + ').'); return;
+    if (S.companies.length) { SUPA.detalhe = supaExplicar(e); SUPA.erro = 'Sem conexão com o banco: salvo neste aparelho'; entrar(); toast('Sem conexão com o banco. Toque no aviso do topo para ver o motivo.'); setTimeout(() => abrir(false), 30000); return; }
+    telaLogin('Não consegui ler a base no banco. ' + supaExplicar(e)); return;
   }
   if (r === 'vazio') { telaBaseInicial(); return; }
   entrar();

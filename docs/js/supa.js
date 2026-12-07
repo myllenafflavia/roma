@@ -56,9 +56,17 @@ function juntar(base, local, remoto) {
   Object.keys(local).forEach((k) => { if (!['companies', 'tasks', 'projects', 'saved', 'log', 'unsub'].includes(k) && JSON.stringify(local[k]) !== JSON.stringify(base[k])) m[k] = local[k]; });
   return m;
 }
+function supaExplicar(e) {
+  const m = String((e && e.message) || e || '');
+  if (/PGRST205|42P01|does not exist|Could not find the table/i.test(m)) return 'A tabela "estado" não existe no banco. Rode o script do passo 2 no SQL Editor do Supabase.';
+  if (/42501|row-level security|permission denied/i.test(m)) return 'O banco recusou por permissão. Confira se as três regras (policies) do script do passo 2 foram criadas.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'O navegador não alcançou o Supabase. Confira a internet; se persistir, veja se o projeto não está pausado no painel do Supabase.';
+  if (e && e.status) return 'O banco respondeu com erro ' + e.status + ': ' + m.slice(0, 300);
+  return m.slice(0, 300) || 'erro desconhecido';
+}
 function supaIndicador() {
   const el = document.getElementById('synctop'); if (!el) return;
-  const t = supaTexto(); el.textContent = t; el.title = t; el.className = 'sync-ind ' + (SUPA.ok && !SUPA.erro ? 'ok' : 'off');
+  const t = supaTexto(); el.textContent = t; el.title = SUPA.detalhe && SUPA.erro ? SUPA.detalhe : t; el.dataset.act = 'supaDetalhe'; el.style.cursor = 'pointer'; el.className = 'sync-ind ' + (SUPA.ok && !SUPA.erro ? 'ok' : 'off');
 }
 function supaTexto() {
   if (!supaSessao()) return 'Sem login no banco';
@@ -89,7 +97,7 @@ async function supaEnviar() {
     SUPA.status = 'Salvo no banco às ' + new Date(em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
     if (e.status === 401) { SUPA.erro = 'Sessão expirada: entre de novo'; telaLogin('Sua sessão expirou. Entre de novo; nada do que você fez foi perdido.'); }
-    else { SUPA.erro = 'Sem conexão com o banco: salvo neste aparelho'; SUPA.pend = true; SUPA.timer = setTimeout(supaEnviar, 15000); }
+    else { SUPA.detalhe = supaExplicar(e); SUPA.erro = 'Sem conexão com o banco: salvo neste aparelho'; SUPA.pend = true; SUPA.timer = setTimeout(supaEnviar, 15000); }
   }
   SUPA.rodando = false; localStorage.setItem('roma-supa-base', JSON.stringify({ em: SUPA.base, pend: SUPA.pend })); supaIndicador();
 }
@@ -122,3 +130,6 @@ async function supaIniciar() {
 }
 setInterval(supaConferir, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) supaConferir(); });
+
+ACT.supaDetalhe = () => modal(`<h3>Conexão com o banco</h3><p>${esc(supaTexto())}</p>${SUPA.erro && SUPA.detalhe ? `<p><b>O que aconteceu:</b> ${esc(SUPA.detalhe)}</p>` : ''}<div class="row" style="margin-top:12px"><button data-act="supaTentar">Tentar de novo</button><button class="sec" data-act="close">Fechar</button></div>`);
+ACT.supaTentar = async () => { closeModal && closeModal(); SUPA.erro = ''; SUPA.detalhe = ''; supaIndicador(); await abrir(false); if (SUPA.erro) ACT.supaDetalhe(); else toast('Conectada ao banco.'); };

@@ -11,7 +11,7 @@ const digits = (s) => String(s || '').replace(/\D/g, '');
 const fmtCnpj = (s) => { const d = digits(s); return d.length === 14 ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : s || ''; };
 
 function fresh() {
-  return { v: 1, user: USUARIOS[0], project: 'lella', projects: [clone(SEED_PROJECT)], companies: [], unsub: [], tasks: [], log: [], saved: [], config: { followDias: 7, limiteDia: 30, janelaAnos: 3, faixas: [80, 60, 40] } };
+  return { v: 1, user: USUARIOS[0], project: 'lella', projects: [clone(SEED_PROJECT)], companies: [], unsub: [], tasks: [], log: [], saved: [], config: { followDias: 7, limiteDia: 30, janelaAnos: 3, faixas: [60, 45, 30] } };
 }
 function load() {
   try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) return r; } catch (e) { /* ignora */ }
@@ -40,10 +40,14 @@ const primeiroNome = (s) => String(s || '').split(' ')[0];
 
 /* ---------- score 0 a 100, com evidências ---------- */
 const SPONSOR_TIPOS = ['patrocinio', 'cultura', 'esporte', 'automobilismo', 'edital'];
+const SETOR_CLUSTER = { montadoras: 10, cadeia: 9, esporte: 10, engenharia: 7, energia: 6, educacao: 7, comunicacao: 6, institutos: 6, financas: 5, consumo: 5 };
 function score(c) {
-  const s = c.sc, parts = [];
-  const af = Math.min(10, s.setor) + Math.min(15, s.iniciativas);
-  parts.push({ k: 'Afinidade temática', max: 25, pts: af, why: `Setor ${s.setor}/10, iniciativas verificadas ${s.iniciativas}/15` });
+  const s = c.sc, parts = [], man = s.auto === 'manual';
+  // estimativas automáticas: valem só quando a equipe não ajustou o critério à mão
+  const setorEst = SETOR_CLUSTER[c.cluster] ?? 4, setor = man ? s.setor : Math.max(s.setor === 5 ? 0 : s.setor, setorEst);
+  const temasEv = new Set((c.evidencias || []).map((e) => e.tipo)).size, inic = man ? s.iniciativas : Math.max(s.iniciativas, Math.min(15, temasEv * 5));
+  const af = Math.min(10, setor) + Math.min(15, inic);
+  parts.push({ k: 'Afinidade temática', max: 25, pts: af, why: `Setor ${setor}/10${man ? '' : ' (estimado pelo cluster)'}, iniciativas ligadas ao tema ${inic}/15` });
   const spons = (c.evidencias || []).filter((e) => SPONSOR_TIPOS.includes(e.tipo));
   const limite = new Date(TODAY); limite.setFullYear(limite.getFullYear() - (S.config.janelaAnos || 3));
   const apoio = s.apoio || spons.length > 0;
@@ -51,12 +55,16 @@ function score(c) {
   const rec = s.recente || spons.some((e) => new Date(e.data) >= limite);
   const hs = (apoio ? 10 : 0) + (cult ? 10 : 0) + (rec ? 5 : 0);
   parts.push({ k: 'Histórico de patrocínio', max: 25, pts: hs, why: [apoio ? 'apoio documentado (10)' : 'sem apoio documentado', cult ? 'histórico cultural (10)' : 'sem histórico cultural', rec ? `evidência recente, últimos ${S.config.janelaAnos} anos (5)` : 'sem evidência recente'].join('; ') });
-  const fm = Math.min(10, s.publico) + Math.min(10, s.modalidade);
-  parts.push({ k: 'Aderência ao formato', max: 20, pts: fm, why: `Público ou território ${s.publico}/10, modalidade de apoio ${s.modalidade}/10` });
+  const cap = c.capital || 0, capEst = cap >= 1e9 ? 10 : cap >= 1e8 ? 7 : cap >= 1e7 ? 4 : 0;
+  const modal = man ? s.modalidade : Math.max(s.modalidade, capEst);
+  const terrEst = sedeUF(c) === 'SP' ? 5 : 0, publ = man ? s.publico : Math.max(s.publico, terrEst);
+  const fm = Math.min(10, publ) + Math.min(10, modal);
+  parts.push({ k: 'Aderência ao formato', max: 20, pts: fm, why: `Público ou território ${publ}/10${man || s.publico ? '' : ' (estimado: sede em SP)'}, modalidade de apoio ${modal}/10${man || s.modalidade ? '' : ' (estimado pelo porte: empresas maiores costumam ter lucro real e apoiar por incentivo)'}` });
   const t = c.entrada.tipo, ct = c.contatos || [];
   let ent = 0, ew = 'Nenhum canal identificado';
   if (['indicacao', 'formulario', 'portal', 'edital'].includes(t)) { ent = 20; ew = 'Indicação direta ou canal oficial de submissão'; }
   else if (ct.some((x) => x.verificado && !x.falha)) { ent = 15; ew = 'Contato profissional verificado'; }
+  else if (ct.some((x) => x.email && !x.falha && x.area && x.area !== 'Institucional')) { ent = 12; ew = 'E-mail da área responsável (patrocínio, marketing ou comunicação)'; }
   else if (ct.some((x) => x.area && x.area !== 'Institucional')) { ent = 10; ew = 'Área responsável identificada'; }
   else if (t === 'institucional' || t === 'email' || ct.length) { ent = 5; ew = 'Canal institucional genérico'; }
   parts.push({ k: 'Caminho de entrada', max: 20, pts: ent, why: ew + ' (vale a maior faixa atingida)' });
@@ -250,7 +258,8 @@ function pontuarPelaNota(c) {
   }
   return true;
 }
-function pontuarTodas() { let n = 0; S.companies.forEach((c) => { if (c.sc && c.sc.auto !== 'manual' && c.pontuadoNota !== (c.nota || '').length) { if (pontuarPelaNota(c)) { c.pontuadoNota = (c.nota || '').length; n++; } } }); return n; }
+function migrarFaixas() { if (S.config && JSON.stringify(S.config.faixas) === '[80,60,40]') { S.config.faixas = [60, 45, 30]; return true; } return false; }
+function pontuarTodas() { const mig = migrarFaixas(); let n = 0; S.companies.forEach((c) => { if (c.sc && c.sc.auto !== 'manual' && c.pontuadoNota !== (c.nota || '').length) { if (pontuarPelaNota(c)) { c.pontuadoNota = (c.nota || '').length; n++; } } }); return n || (mig ? 1 : 0); }
 
 function importarCSV(txt) {
   const rows = parseCSV(txt); if (rows.length < 2) return { erro: 'Arquivo vazio ou sem linhas de dados.' };

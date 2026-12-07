@@ -8,17 +8,19 @@ const SAL = { idx: null, carregando: null, areas: null, segmentos: null, busca: 
 const raizCnpj = (c) => String(c.cnpj || '').replace(/\D/g, '').slice(0, 8);
 const linkPronac = (p) => `https://versalic.cultura.gov.br/#/projetos/${p}`;
 
-async function salicGet(caminho) {
-  for (let i = 0; i < 3; i++) {
-    try {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 90000);
-      const r = await fetch(SALIC_API + caminho, { headers: { Accept: 'application/json' }, signal: ctl.signal }); clearTimeout(t);
-      if (r.status === 404) return null;
-      if (r.ok) return await r.json();
-    } catch (e) { /* tenta de novo */ }
-    await new Promise((ok) => setTimeout(ok, 1500 * (i + 1)));
+async function salicGet(caminho, limite = 150000) {
+  // A API do SALIC oscila muito (de 1 s a mais de 1 min). Espera até 2,5 min e só repete se a conexão cair.
+  for (let i = 0; i < 2; i++) {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), limite);
+    let r;
+    try { r = await fetch(SALIC_API + caminho, { headers: { Accept: 'application/json' }, signal: ctl.signal }); }
+    catch (e) { clearTimeout(t); if (e.name === 'AbortError') throw new Error('O SALIC está lento agora e não respondeu em 2 minutos e meio. Tente de novo daqui a pouco, ou com menos filtros.'); await new Promise((ok) => setTimeout(ok, 2000)); continue; }
+    clearTimeout(t);
+    if (r.status === 404) return null;
+    const txt = await r.text();
+    try { return JSON.parse(txt); } catch (e) { throw new Error('O SALIC recusou essa combinação de filtros. Tente mudar ou tirar um dos filtros.'); }
   }
-  throw new Error('O SALIC não respondeu. Tente de novo em alguns minutos.');
+  throw new Error('Não consegui falar com o SALIC. Confira a internet e tente de novo.');
 }
 
 /* ---------- índice e aplicação nas fichas ---------- */
@@ -107,7 +109,7 @@ function vCultura() {
   const res = SAL.res;
   const lista = !res ? '<p class="legenda">Faça uma busca para ver projetos e quem os patrocinou.</p>'
     : res.erro ? `<div class="banner"><span>${esc(res.erro)}</span><button class="mini" data-act="salicBuscar">Tentar de novo</button></div>`
-    : res.carregando ? '<p class="legenda" role="status">Buscando no SALIC... a API pode levar até 30 segundos.</p>'
+    : res.carregando ? '<p class="legenda" role="status">Buscando no SALIC... <span id="salicSeg">0</span> s. A API do Ministério da Cultura às vezes leva mais de 1 minuto.</p>'
     : !res.lista.length ? '<p class="legenda">Nenhum projeto com esses filtros. Tente tirar o ano ou o segmento.</p>'
     : `<p class="legenda">${res.total.toLocaleString('pt-BR')} projeto(s) no SALIC com esses filtros. Mostrando ${res.lista.length}.</p><ul class="list">${res.lista.map((p) => {
       const pat = SAL.pat[p.PRONAC];
@@ -123,7 +125,7 @@ function vCultura() {
    <div class="field"><label for="sArea">Área</label><select id="sArea">${opt(SAL.areas, b.area, 'Todas as áreas')}</select></div>
    <div class="field"><label for="sSeg">Segmento</label><select id="sSeg">${opt(segs, b.segmento, 'Todos os segmentos')}</select></div>
    <div class="field"><label for="sUF">Estado do projeto</label><select id="sUF"><option value="">Todos</option>${UFS.map((u) => `<option${u === b.UF ? ' selected' : ''}>${u}</option>`).join('')}</select></div>
-   <div class="field"><label for="sAno">Ano da captação</label><select id="sAno"><option value="">Qualquer ano</option>${[0, 1, 2, 3, 4, 5].map((i) => { const a = new Date().getFullYear() - i; return `<option value="${String(a).slice(2)}"${String(a).slice(2) === b.ano ? ' selected' : ''}>${a}</option>`; }).join('')}</select></div>
+   <div class="field"><label for="sAno">Ano de aprovação do projeto</label><select id="sAno"><option value="">Qualquer ano</option>${[0, 1, 2, 3, 4, 5].map((i) => { const a = new Date().getFullYear() - i; return `<option value="${String(a).slice(2)}"${String(a).slice(2) === b.ano ? ' selected' : ''}>${a}</option>`; }).join('')}</select></div>
    <div class="field"><label for="sOrd">Ordenar por</label><select id="sOrd">${[['valor_captado:desc', 'Maior valor captado'], ['data_inicio:desc', 'Início mais recente'], ['valor_aprovado:desc', 'Maior valor aprovado']].map(([k, l]) => `<option value="${k}"${k === b.ordem ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
    <button type="submit" style="width:100%">Buscar no SALIC</button></form>
    <p class="legenda" style="margin-top:12px">O SALIC não publica e-mail das empresas patrocinadoras. Depois de adicionar, use "Lote para pesquisa" para achar o canal de patrocínio.</p></details>
@@ -140,14 +142,15 @@ async function carregarListasSalic() {
 async function salicBuscar(mais) {
   const b = SAL.busca; const off = mais && SAL.res && SAL.res.lista ? SAL.res.lista.length : 0;
   const q = new URLSearchParams({ limit: '20', offset: String(off), sort: b.ordem });
-  if (b.nome) q.set('nome', b.nome); if (b.area) q.set('area', b.area); if (b.segmento) q.set('segmento', b.segmento); if (b.UF) q.set('UF', b.UF); if (b.ano) q.set('ano_captacao', b.ano);
+  if (b.nome) q.set('nome', b.nome); if (b.area) q.set('area', b.area); if (b.segmento) q.set('segmento', b.segmento); if (b.UF) q.set('UF', b.UF); if (b.ano) q.set('ano_projeto', b.ano);
   if (!mais) SAL.res = { carregando: true }; rerender();
+  const t0 = Date.now(); const tick = setInterval(() => { const el = document.getElementById('salicSeg'); if (el) el.textContent = Math.round((Date.now() - t0) / 1000); else clearInterval(tick); }, 1000);
   try {
     const d = await salicGet('/projetos?' + q);
     const l = (d && d._embedded && d._embedded.projetos) || [];
     SAL.res = { lista: (mais ? SAL.res.lista : []).concat(l), total: (d && d.total) || l.length };
   } catch (e) { SAL.res = { erro: e.message }; }
-  rerender();
+  clearInterval(tick); rerender();
 }
 async function salicPatrocinadores(pronac) {
   SAL.pat[pronac] = { carregando: true }; rerender();

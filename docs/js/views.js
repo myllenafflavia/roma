@@ -3,6 +3,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const SEL = new Set();
 let TAB = { emails: 'campanha', rel: 'cluster', busca: 'receita' };
 const REC = { meta: null, uf: {}, cnae: null, erro: '' };
+let BUSCA_IDS = [];
+const REC_MAX = 1000; // limite por vez: cada empresa vai para o navegador e para a planilha
 const RC = { uf: 'SP', clusters: [], q: '', mun: '', capMin: 0, ocultar: true, soEmail: false, limit: 100, sel: new Set() };
 const rowCluster = (r) => sugerirCluster(r[3]);
 let CAMP = null;
@@ -191,7 +193,7 @@ async function fillRec() {
   if (REC.erro) { $('#res').innerHTML = `<div class="card empty">${esc(REC.erro)}</div>`; return; }
   const list = filtrarRec(), jaTem = new Set(S.companies.map((c) => digits(c.cnpj))), vis = list.slice(0, RC.limit);
   const linha = (r) => { const cl = CLUSTERS.find((x) => x.id === rowCluster(r)); const ja = jaTem.has(r[0]); return `<tr><td><input type="checkbox" data-act="recSel" data-id="${r[0]}" ${RC.sel.has(r[0]) ? 'checked' : ''} ${ja ? 'disabled' : ''} aria-label="Selecionar ${esc(tc(r[2] || r[1]))}"></td><td><b>${esc(tc(r[2] || r[1]))}</b><div class="legenda">${esc(tc(r[1]))}</div></td><td>${esc(fmtCnpj(r[0]))}</td><td>${esc(tc(r[4]))}/${RC.uf}</td><td>${esc(fmtCnae(r[3]))}<div class="legenda">${esc((REC.cnae || {})[r[3]] || '')}</div></td><td>${r[5] ? brl(r[5]) : '-'}</td><td>${cl ? esc(cl.nome) : '<span class="legenda">sem cluster</span>'}</td><td>${emailsSite(r[0]).map(([e, pg]) => `<div><a href="mailto:${esc(e)}">${esc(e)}</a> <span class="tag ok" title="${esc(pg)}">do site</span></div>`).join('')}${r[8] ? `<div class="legenda">${esc(r[8])} (cadastro)</div>` : (emailsSite(r[0]).length ? '' : '<span class="legenda">sem e-mail</span>')}${r[9] ? '<div class="legenda">' + esc(r[9]) + '</div>' : ''}</td><td>${ja ? '<span class="tag ok">Na sua base</span>' : ''}</td></tr>`; };
-  $('#res').innerHTML = `<p class="legenda"><b>${list.length.toLocaleString('pt-BR')}</b> empresa(s) encontradas em ${RC.uf}. Mostrando ${vis.length}, ordenadas por capital social. Sede em ${RC.uf}, situação ativa, porte "demais" na Receita.</p><div class="tablewrap"><table><thead><tr><th></th><th>Empresa</th><th>CNPJ</th><th>Sede</th><th>Atividade principal</th><th>Capital social</th><th>Cluster sugerido</th><th>E-mail do cadastro</th><th></th></tr></thead><tbody>${vis.map(linha).join('') || '<tr><td colspan="9" class="empty">Nenhuma empresa com esses filtros.</td></tr>'}</tbody></table></div>${list.length > vis.length ? `<div style="margin-top:12px"><button class="sec" data-act="recMais">Mostrar mais 100</button></div>` : ''}`;
+  $('#res').innerHTML = `<p class="legenda"><b>${list.length.toLocaleString('pt-BR')}</b> empresa(s) encontradas em ${RC.uf}. Mostrando ${vis.length}, ordenadas por capital social. Sede em ${RC.uf}, situação ativa, porte "demais" na Receita.</p><div class="row" style="margin-bottom:8px">${(() => { const livres = list.filter((r) => !jaTem.has(r[0])).length; return livres ? `<button class="mini sec" data-act="recTodas">Selecionar todas as ${Math.min(livres, REC_MAX).toLocaleString('pt-BR')}${livres > REC_MAX ? ' primeiras' : ''} encontradas</button>` : ''; })()}${RC.sel.size ? '<button class="mini ghost" data-act="recLimpa">Limpar seleção</button>' : ''}</div><div class="tablewrap"><table><thead><tr><th><input type="checkbox" data-act="recTodasVis" aria-label="Selecionar as empresas desta página" ${vis.length && vis.every((r) => jaTem.has(r[0]) || RC.sel.has(r[0])) ? 'checked' : ''}></th><th>Empresa</th><th>CNPJ</th><th>Sede</th><th>Atividade principal</th><th>Capital social</th><th>Cluster sugerido</th><th>E-mail do cadastro</th><th></th></tr></thead><tbody>${vis.map(linha).join('') || '<tr><td colspan="9" class="empty">Nenhuma empresa com esses filtros.</td></tr>'}</tbody></table></div>${list.length > vis.length ? `<div style="margin-top:12px"><button class="sec" data-act="recMais">Mostrar mais 100</button></div>` : ''}`;
   $('#bulk').innerHTML = RC.sel.size ? `<div class="banner" style="position:sticky;top:8px;z-index:5;border:2px solid var(--rosa)"><span><b>${RC.sel.size}</b> selecionada(s)</span><span class="row"><button class="mini" data-act="recAdd">Adicionar à minha base</button><button class="mini ghost" data-act="recLimpa">Limpar seleção</button></span></div>` : '';
 }
 function emailsSite(cnpj) { const d = REC.site && REC.site[RC.uf]; return (d && d.e && d.e[cnpj]) || []; }
@@ -226,7 +228,8 @@ function cardCo(c) {
 }
 function fillRes() {
   const r = $('#res'); if (!r) return; const list = aplicar(F);
-  r.innerHTML = `<p class="legenda"><b>${list.length}</b> empresa(s) encontradas, ordenadas por score.</p>` + (list.map(cardCo).join('') || `<div class="card empty">${S.companies.length ? 'Nenhuma empresa com esses filtros. Afrouxe um critério.' : 'A base está vazia. Importe a planilha ou cadastre empresas em <a href="#/base">Base de prospects</a>.'}</div>`);
+  BUSCA_IDS = list.map((c) => c.id); const todasSel = list.length && list.every((c) => SEL.has(c.id));
+  r.innerHTML = `<div class="row between" style="flex-wrap:wrap;gap:8px"><p class="legenda"><b>${list.length}</b> empresa(s) encontradas, ordenadas por score.</p>${list.length ? `<label class="chk"><input type="checkbox" data-act="selTodasBusca" ${todasSel ? 'checked' : ''}> Selecionar todas as ${list.length}</label>` : ''}</div>` + (list.map(cardCo).join('') || `<div class="card empty">${S.companies.length ? 'Nenhuma empresa com esses filtros. Afrouxe um critério.' : 'A base está vazia. Importe a planilha ou cadastre empresas em <a href="#/base">Base de prospects</a>.'}</div>`);
   $('#bulk').innerHTML = bulkBar();
 }
 
@@ -505,8 +508,11 @@ const ACT = {
   exemploRec: () => { RC.uf = 'SP'; RC.clusters = ['cadeia']; RC.q = ''; RC.mun = ''; RC.capMin = 1000000; render(); },
   recSel: (d, e) => { e.target.checked ? RC.sel.add(d.id) : RC.sel.delete(d.id); fillRec(); },
   recLimpa: () => { RC.sel.clear(); fillRec(); },
+  recTodasVis: (d, e) => { const jaTem = new Set(S.companies.map((c) => digits(c.cnpj))); filtrarRec().slice(0, RC.limit).forEach((r) => { if (jaTem.has(r[0])) return; e.target.checked ? RC.sel.add(r[0]) : RC.sel.delete(r[0]); }); fillRec(); },
+  recTodas: () => { const jaTem = new Set(S.companies.map((c) => digits(c.cnpj))); filtrarRec().filter((r) => !jaTem.has(r[0])).slice(0, REC_MAX).forEach((r) => RC.sel.add(r[0])); fillRec(); toast(`${RC.sel.size.toLocaleString('pt-BR')} empresa(s) selecionadas.`); },
+  selTodasBusca: (d, e) => { BUSCA_IDS.forEach((id) => (e.target.checked ? SEL.add(id) : SEL.delete(id))); rerender(); },
   recMais: () => { RC.limit += 100; fillRec(); },
-  recAdd: () => { let n = 0; const novos = []; RC.sel.forEach((cn) => { if (S.companies.some((x) => digits(x.cnpj) === cn)) return; const r = (REC.uf[RC.uf] || []).find((x) => x[0] === cn); if (r) { const c = empDeLinhaRec(r); S.companies.push(c); novos.push(c.id); n++; } }); RC.sel.clear(); logChange(`Adicionou ${n} empresa(s) da base da Receita`); save(); toast(`${n} empresa(s) adicionadas à sua base. Atualizando pelo cadastro online...`); fillRec(); rodarEnriquecimento(novos); },
+  recAdd: () => { let n = 0; const novos = [], jaTem = new Set(S.companies.map((x) => digits(x.cnpj))), linhas = new Map((REC.uf[RC.uf] || []).map((x) => [x[0], x])); RC.sel.forEach((cn) => { if (jaTem.has(cn)) return; const r = linhas.get(cn); if (r) { const c = empDeLinhaRec(r); S.companies.push(c); novos.push(c.id); jaTem.add(cn); n++; } }); RC.sel.clear(); logChange(`Adicionou ${n} empresa(s) da base da Receita`); save(); fillRec(); if (n <= 30) { toast(`${n} empresa(s) adicionadas à sua base. Atualizando pelo cadastro online...`); rodarEnriquecimento(novos); } else toast(`${n.toLocaleString('pt-BR')} empresas adicionadas com os dados da Receita. Para completar CNAEs secundários, use "Atualizar pela Receita" na Base de prospects.`); },
   novaEmp: () => novaEmp(),
   porLista: () => porLista(),
   enrSel: () => { const ids = [...SEL]; SEL.clear(); rodarEnriquecimento(ids); },

@@ -122,3 +122,9 @@ dl.kv dt{font-weight:700}dl.kv dd{margin:0}
 .thsort { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
 .thsort:hover { color: var(--rosa); }
 .split>*{min-width:0}
+body.bloqueado #app{display:none}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--fundo,#faf6f7)}
+.login-card{background:#fff;border:1px solid var(--linha-leve);border-radius:var(--raio-md);padding:32px;width:100%;max-width:380px;box-shadow:0 8px 30px rgba(88,31,51,.08)}
+.login-card h1{font-size:22px;margin:8px 0 4px}
+.login-logo{height:48px;display:block;margin-bottom:8px}
+.login-erro{color:var(--alerta,#b00020);font-weight:600;margin:8px 0 0}

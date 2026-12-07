@@ -73,15 +73,6 @@ document.addEventListener('DOMContentLoaded', () => { Object.assign(ACT, {
   planLink: async () => { const l = location.origin + location.pathname + '#/conectar?u=' + encodeURIComponent(planCfg().url); try { await navigator.clipboard.writeText(l); toast('Link copiado. Abra no celular ou no outro computador e digite a chave.'); } catch (e) { modal(`<h3>Link para outro aparelho</h3><p class="legenda">Copie e abra no outro aparelho. A chave não vai no link: ela é pedida lá.</p><textarea readonly style="width:100%;min-height:90px">${esc(l)}</textarea><div class="row" style="margin-top:12px"><button data-act="close">Fechar</button></div>`); } },
   planDesligar: () => { delete S.config.planilha; salvaLocal(); toast('Planilha desligada. Os dados continuam neste navegador.'); render(); },
 });
-/* aparelho sem base e sem planilha: carrega a base inicial publicada com o site */
-if (!S.companies.length && !planCfg().url && !PLANILHA_URL) {
-  fetch('data/base_inicial.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
-    if (!j || !j.estado || S.companies.length) return;
-    const user = S.user; Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, j.estado); S.user = user || S.user;
-    pontuarTodas(); salvaLocal(); if (typeof render === 'function') render();
-    toast(`Base da equipe carregada: ${S.companies.length} empresas.`);
-  }).catch(() => {});
-}
 /* link de conexão vindo de outro aparelho: #/conectar?u=<url> */
 const mCon = location.hash.match(/conectar\?u=([^&]+)/);
 if (mCon) { const u = decodeURIComponent(mCon[1]); history.replaceState(null, '', location.pathname + '#/base'); if (typeof render === 'function') render(); if (/^https:\/\/script\.google\.com\/.*\/exec$/.test(u)) { CON_URL = u; if (planCfg().url !== u || !planCfg().chave) { pedirChave(); return; } } }

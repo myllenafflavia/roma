@@ -104,7 +104,7 @@ function melhorContato(c) {
 }
 
 /* ---------- filtros combinados ---------- */
-const F0 = { q: '', sedeUF: '', comFilial: false, clusters: [], setores: [], situacao: '', porte: '', grupo: '', tags: [], evidencia: false, contato: false, naoAbordada: false, scoreMin: 0, faixa: '', canal: '' };
+const F0 = { q: '', sedeUF: '', comFilial: false, clusters: [], setores: [], situacao: '', porte: '', grupo: '', tags: [], evidencia: false, rouanet: false, contato: false, naoAbordada: false, scoreMin: 0, faixa: '', canal: '' };
 let F = clone(F0);
 function aplicar(f) {
   const q = (f.q || '').toLowerCase().trim(), g = (f.grupo || '').toLowerCase().trim();
@@ -118,6 +118,7 @@ function aplicar(f) {
     if (g && ![c.grupo, (c.marcas || []).join(' ')].join(' ').toLowerCase().includes(g)) return false;
     if (f.tags.length && !f.tags.every((t) => (c.tags || []).includes(t))) return false;
     if (f.evidencia && !(c.evidencias || []).length) return false;
+    if (f.rouanet && !(c.salic && c.salic.projetos && c.salic.projetos.length)) return false;
     if (f.contato && !(c.contatos || []).length) return false;
     if (f.naoAbordada && abordada(c)) return false;
     if (f.canal && c.entrada.tipo !== f.canal) return false;

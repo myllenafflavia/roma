@@ -55,3 +55,9 @@ O painel abre com login (pessoa e senha). A senha também decifra a base inicial
 ## Banco de dados (Supabase)
 
 A base fica na tabela `estado` do projeto Supabase (uma linha, `id = principal`). O login usa os usuários de Authentication > Users; sem login as regras da tabela não entregam nada. Cada alteração vai para o banco em segundo plano e, a cada 20 segundos, o site traz o que a outra pessoa mudou. Se as duas editarem ao mesmo tempo, as versões são juntadas empresa por empresa. Sem internet, o trabalho fica salvo no aparelho e é enviado quando a conexão volta.
+
+## Lei Rouanet (SALIC)
+
+A aba Projetos culturais consulta a API pública do SALIC (api.salic.cultura.gov.br): projetos por nome, área, segmento, UF e ano de captação, e os patrocinadores de cada projeto com o valor aportado. Na ficha, o quadro Lei Rouanet mostra os patrocínios da empresa (somando matriz e filiais pela raiz do CNPJ); os 5 mais recentes viram evidências e contam no score.
+
+O SALIC lista as doações da mais antiga para a mais nova e cada chamada leva segundos, então os patrocínios das empresas da base vêm de um índice pré-calculado em `docs/data/salic.json`, gerado por `tools/indice_salic.py`. Empresas novas podem ser consultadas ao vivo pela ficha ou em lote (Consultar no SALIC, na barra de selecionadas). O SALIC não publica e-mail de patrocinador.

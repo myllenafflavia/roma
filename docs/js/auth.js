@@ -60,7 +60,7 @@ function telaBaseInicial(erro) {
     await supaEnviar(); entrar(); toast(`Pronto: ${S.companies.length} empresas carregadas no banco.`);
   });
 }
-function entrar() { document.body.classList.remove('bloqueado'); const el = document.getElementById('login'); if (el) el.remove(); if (typeof render === 'function') render(); }
+function entrar() { document.body.classList.remove('bloqueado'); const el = document.getElementById('login'); if (el) el.remove(); if (typeof render === 'function') render(); if (typeof aplicarIndiceTodas === 'function') aplicarIndiceTodas(); }
 function sair() { supaSair(); localStorage.removeItem('roma-login-v1'); sessionStorage.removeItem('roma-login-v1'); telaLogin(); }
 localStorage.removeItem('roma-login-v1'); sessionStorage.removeItem('roma-login-v1');
 if (!supaSessao()) telaLogin();

@@ -82,7 +82,7 @@ async function supaEnviar() {
   try {
     let dados = supaEstado();
     if (SUPA.base && SUPA.baseDados && JSON.stringify(dados) === JSON.stringify(SUPA.baseDados)) { SUPA.rodando = false; localStorage.setItem('roma-supa-base', JSON.stringify({ em: SUPA.base, pend: false })); supaIndicador(); return; }
-    let r = await supaRest(`estado?id=eq.${ROW}&em=eq.${encodeURIComponent(SUPA.base)}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ dados, em, quem: S.user }) });
+    let r = !SUPA.base ? null : await supaRest(`estado?id=eq.${ROW}&em=eq.${encodeURIComponent(SUPA.base)}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ dados, em, quem: S.user }) });
     if (!r || !r.length) {
       const remoto = await supaBaixar();
       if (!remoto) { await supaRest('estado', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id: ROW, dados, em, quem: S.user }) }); }

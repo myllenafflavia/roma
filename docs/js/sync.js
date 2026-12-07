@@ -42,7 +42,7 @@ async function baixarPlanilha(substituir) {
     if (j.em === cfg.ultima && !substituir) return true;
     if (SYNC.pend && !substituir) { SYNC.conflito = j; avisoConflito(); return false; }
     const local = clone(cfg); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, j.estado); S.config = S.config || {}; S.config.planilha = Object.assign(local, { ultima: j.em });
-    salvaLocal(); SYNC.pend = false; SYNC.status = 'Base carregada da planilha (alteração de ' + (j.quem || 'alguém') + ').'; if (typeof render === 'function') render();
+    if (pontuarTodas()) sincronizar(); salvaLocal(); SYNC.pend = false; SYNC.status = 'Base carregada da planilha (alteração de ' + (j.quem || 'alguém') + ').'; if (typeof render === 'function') render();
     return true;
   } catch (e) { SYNC.status = 'Não consegui falar com a planilha. Confira se a URL termina em /exec e se a implantação está com acesso "Qualquer pessoa" (não "Qualquer pessoa com conta do Google").'; return false; }
 }

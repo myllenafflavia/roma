@@ -18,6 +18,7 @@ function load() {
   return fresh();
 }
 let S = load();
+setTimeout(() => { try { if (pontuarTodas()) salvaLocal(); } catch (e) { /* ok */ } }, 0);
 const salvaLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Não foi possível salvar no navegador (armazenamento cheio).'); } };
 const save = () => { salvaLocal(); if (typeof sincronizar === 'function') sincronizar(); };
 function logChange(msg) { S.log.unshift({ at: new Date().toISOString(), by: S.user, msg }); S.log = S.log.slice(0, 300); }
@@ -95,7 +96,7 @@ function melhorContato(c) {
 }
 
 /* ---------- filtros combinados ---------- */
-const F0 = { q: '', sedeUF: '', comFilial: false, clusters: [], setores: [], situacao: '', porte: '', grupo: '', tags: [], evidencia: false, contato: false, naoAbordada: false, scoreMin: 0, canal: '' };
+const F0 = { q: '', sedeUF: '', comFilial: false, clusters: [], setores: [], situacao: '', porte: '', grupo: '', tags: [], evidencia: false, contato: false, naoAbordada: false, scoreMin: 0, faixa: '', canal: '' };
 let F = clone(F0);
 function aplicar(f) {
   const q = (f.q || '').toLowerCase().trim(), g = (f.grupo || '').toLowerCase().trim();
@@ -113,6 +114,7 @@ function aplicar(f) {
     if (f.naoAbordada && abordada(c)) return false;
     if (f.canal && c.entrada.tipo !== f.canal) return false;
     if (f.scoreMin && score(c).total < f.scoreMin) return false;
+    if (f.faixa && String(score(c).faixa) !== String(f.faixa)) return false;
     return true;
   }).sort((a, b) => score(b).total - score(a).total);
 }
@@ -207,6 +209,49 @@ function parseCSV(txt) {
 }
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const ALIAS = { cnpj: ['cnpj'], razao: ['razaosocial', 'razao', 'empresa', 'nome'], fantasia: ['nomefantasia', 'fantasia', 'marca'], site: ['site', 'website'], cidade: ['cidade', 'municipio'], uf: ['uf', 'estado'], setor: ['setor', 'segmento'], cluster: ['cluster'], porte: ['porte'], grupo: ['grupo', 'grupoeconomico'], email: ['email', 'emailcontato', 'e-mail'], contato: ['contato', 'nomecontato', 'pessoa'], cargo: ['cargo'], telefone: ['telefone', 'fone'], nota: ['nota', 'notas', 'observacoes', 'observacao', 'obs'], canal: ['canal', 'caminho', 'caminhodeentrada', 'caminhodeabordagem'], marcas: ['marcas'] };
+
+/* ---------- pontuação a partir da nota de pesquisa importada ----------
+   Lê as linhas "tipo | URL | ... | Consulta DD/MM/AAAA" e preenche só o que a nota sustenta:
+   evidências com link e ano, afinidade por tema, caminho de entrada e calendário de edital.
+   Não sobrescreve o que a equipe já preencheu à mão. */
+const TEMAS = [['mulheres', /mulher|feminin|diversidade|equidade de g/i], ['automobilismo', /automobil|stock car|kart|corrida|f[óo]rmula|\bf1\b|cup\b|copa .*hb20|rally|motor ?sport|gp de/i], ['cultura', /cultur|teatr|exposi|museu|\barte|cinema|m[úu]sica|festival/i], ['educacao', /educa|forma[çc][ãa]o|escola|ensino|capacita/i], ['esporte', /esport|futebol|t[êe]nis|atleta|mma|paral[íi]mp|ol[íi]mp|v[ôo]lei|basquete/i]];
+const PULA = /^(fonte|cargo|perfil|linkedin|instagram|identidade|dom[íi]nio|redes|consulta|cnpj|canal|assessoria|p[áa]gina oficial)/i;
+function pontuarPelaNota(c) {
+  const linhas = (c.nota || '').split('\n').filter((l) => / \| /.test(l) && /Consulta \d{2}\/\d{2}\/\d{4}/.test(l));
+  if (!linhas.length) return false;
+  const ano = new Date(TODAY).getFullYear(), txt = linhas.join(' ');
+  c.evidencias = c.evidencias || [];
+  linhas.forEach((l) => {
+    const fatos = [];
+    l.split(' | ').slice(1).forEach((bloco) => { if (PULA.test(bloco.trim())) return; const ps = bloco.split(/(https?:\/\/[^\s|]+)/); for (let i = 1; i < ps.length; i += 2) { const antes = ps[i - 1].replace(/^[\s.;,]+/, '').split(/\.\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/).pop(); fatos.push(antes + ' ' + ps[i]); } });
+    fatos.forEach((seg) => {
+      seg = seg.trim(); const u = seg.match(/https?:\/\/\S+/); if (!u || PULA.test(seg)) return;
+      if (!/patroc|apoi|edital|categoria|programa|projeto|iniciativa|promov|exposi|investiment|sele[çc]/i.test(seg)) return;
+      const anos = (seg.match(/\b20\d\d\b/g) || []).map(Number).filter((y) => y <= ano + 1); if (!anos.length) return;
+      const link = u[0].replace(/[.,;)]+$/, ''); if (c.evidencias.some((e) => e.link === link)) return;
+      const tema = ['automobilismo', 'esporte', 'cultura', 'educacao', 'mulheres'].map((k) => TEMAS.find((t) => t[0] === k)).find(([, re]) => re.test(seg)); const tipo = /edital/i.test(seg) ? 'edital' : tema && ['automobilismo', 'cultura', 'esporte'].includes(tema[0]) ? tema[0] : /patroc|apoi/i.test(seg) ? 'patrocinio' : tema ? tema[0] : 'patrocinio';
+      const texto = seg.replace(u[0], '').replace(/\s*[:.]\s*$/, '').trim();
+      c.evidencias.push({ texto: 'tem registro na pesquisa: ' + texto.charAt(0).toLowerCase() + texto.slice(1), tipo, link, data: Math.min(...anos.filter((y) => y <= ano).concat([ano])) === ano && anos.some((y) => y <= ano) ? Math.max(...anos.filter((y) => y <= ano)) + '-01-01' : Math.min(...anos) + '-01-01', auto: true });
+      if (/edital|inscri/i.test(seg) && anos.some((y) => y >= ano) && c.sc.calendario === 'nenhum') c.sc.calendario = 'conhecido';
+    });
+  });
+  if (!c.sc.auto || c.sc.auto === 'nota') {
+    const temas = TEMAS.filter(([, re]) => re.test(txt)).length;
+    c.sc.setor = ['montadoras', 'cadeia', 'esporte'].includes(c.cluster) ? 10 : ['engenharia', 'energia', 'comunicacao', 'educacao'].includes(c.cluster) ? 7 : 5;
+    c.sc.iniciativas = Math.min(15, temas * 5);
+    if (/incentivad|lei de incentivo|rouanet|lei do esporte|proac/i.test(txt)) c.sc.modalidade = Math.max(c.sc.modalidade || 0, 5);
+    c.sc.auto = 'nota';
+  }
+  if (c.entrada.tipo === 'nenhum') {
+    const tipo = norm(linhas[0].split('|')[0]), url = (linhas[0].match(/https?:\/\/[^\s|]+/) || [''])[0];
+    if (tipo.startsWith('formul') || tipo.startsWith('pagina de patroc')) Object.assign(c.entrada, { tipo: /patroc|projeto|edital|sponsor/i.test(url) ? 'portal' : 'institucional', link: url, fonte: url });
+    else if (tipo.startsWith('patroc')) Object.assign(c.entrada, { tipo: (c.contatos || []).some((x) => x.email) ? 'email' : 'portal', link: url, fonte: url });
+    else if (tipo.startsWith('imprensa') || tipo.startsWith('institucional')) Object.assign(c.entrada, { tipo: 'institucional', link: url, fonte: url });
+  }
+  return true;
+}
+function pontuarTodas() { let n = 0; S.companies.forEach((c) => { if (c.sc && c.sc.auto !== 'manual' && c.pontuadoNota !== (c.nota || '').length) { if (pontuarPelaNota(c)) { c.pontuadoNota = (c.nota || '').length; n++; } } }); return n; }
+
 function importarCSV(txt) {
   const rows = parseCSV(txt); if (rows.length < 2) return { erro: 'Arquivo vazio ou sem linhas de dados.' };
   const head = rows[0].map(norm); const col = {};
@@ -244,6 +289,7 @@ function importarCSV(txt) {
   });
   logChange(`Importou planilha: ${novas} novas, ${mescladas} mescladas por CNPJ`);
   save();
+  pontuarTodas(); save();
   return { novas, mescladas, semCnpj, grupo, ids };
 }
 function toCSV(list) {

@@ -39,7 +39,7 @@ const abordada = (c) => hist(c).some((h) => h.t === 'envio') || oppR(c).etapa >=
 const primeiroNome = (s) => String(s || '').split(' ')[0];
 
 /* ---------- score 0 a 100, com evidências ---------- */
-const SPONSOR_TIPOS = ['patrocinio', 'cultura', 'esporte', 'automobilismo', 'edital'];
+const SPONSOR_TIPOS = ['patrocinio', 'cultura', 'esporte', 'automobilismo', 'edital', 'compra'];
 const SETOR_CLUSTER = { montadoras: 10, cadeia: 9, esporte: 10, engenharia: 7, energia: 6, educacao: 7, comunicacao: 6, institutos: 6, financas: 5, consumo: 5 };
 function score(c) {
   const s = c.sc, parts = [], man = s.auto === 'manual';
@@ -51,7 +51,7 @@ function score(c) {
   const spons = (c.evidencias || []).filter((e) => SPONSOR_TIPOS.includes(e.tipo));
   const limite = new Date(TODAY); limite.setFullYear(limite.getFullYear() - (S.config.janelaAnos || 3));
   const apoio = s.apoio || spons.length > 0;
-  const cult = s.cultural || spons.some((e) => ['cultura', 'edital'].includes(e.tipo));
+  const cult = s.cultural || spons.some((e) => ['cultura', 'edital', 'compra'].includes(e.tipo));
   const rec = s.recente || spons.some((e) => new Date(e.data) >= limite);
   const hs = (apoio ? 10 : 0) + (cult ? 10 : 0) + (rec ? 5 : 0);
   parts.push({ k: 'Histórico de patrocínio', max: 25, pts: hs, why: [apoio ? 'apoio documentado (10)' : 'sem apoio documentado', cult ? 'histórico cultural (10)' : 'sem histórico cultural', rec ? `evidência recente, últimos ${S.config.janelaAnos} anos (5)` : 'sem evidência recente'].join('; ') });

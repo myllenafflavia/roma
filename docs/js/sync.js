@@ -55,7 +55,7 @@ function cardPlanilha() {
   return `<div class="card"><h3>Planilha do Google</h3><p class="legenda">Com a planilha ligada, cada alteração é enviada para ela (abas Empresas, Contatos, Funil, Histórico, Tarefas e Alterações), e quem abre o site carrega a versão mais recente. Sem ela, os dados ficam só neste navegador.</p>
   ${PLANILHA_URL ? '<input id="plurl" type="hidden" value="' + esc(PLANILHA_URL) + '"><p class="legenda">Planilha da equipe já configurada no site.</p>' : `<div class="field"><label for="plurl">URL do app da planilha</label><input id="plurl" value="${esc(cfg.url || '')}" placeholder="https://script.google.com/macros/s/.../exec"></div>`}
   <div class="field"><label for="plch">Chave</label><input id="plch" value="${esc(cfg.chave || '')}"></div>
-  <div class="row"><button class="mini" data-act="planLigar">Salvar e sincronizar</button>${cfg.url ? '<button class="mini sec" data-act="planBaixar">Carregar da planilha</button><button class="mini ghost" data-act="planDesligar">Desligar</button>' : ''}</div>
+  <div class="row"><button class="mini" data-act="planLigar">Salvar e sincronizar</button>${cfg.url ? '<button class="mini sec" data-act="planLink">Copiar link para outro aparelho</button><button class="mini sec" data-act="planBaixar">Carregar da planilha</button><button class="mini ghost" data-act="planDesligar">Desligar</button>' : ''}</div>
   <p class="legenda" id="syncst">${esc(SYNC.status === 'conflito' ? 'Há um conflito com a planilha.' : SYNC.status || (cfg.ultima ? 'Última sincronização: ' + fmtD(cfg.ultima.slice(0, 10)) : ''))}</p></div>`;
 }
 document.addEventListener('DOMContentLoaded', () => { Object.assign(ACT, {
@@ -70,17 +70,23 @@ document.addEventListener('DOMContentLoaded', () => { Object.assign(ACT, {
     render();
   },
   planBaixar: async () => { if (await baixarPlanilha(true)) toast('Base carregada da planilha.'); else toast(SYNC.status); },
+  planLink: async () => { const l = location.origin + location.pathname + '#/conectar?u=' + encodeURIComponent(planCfg().url); try { await navigator.clipboard.writeText(l); toast('Link copiado. Abra no celular ou no outro computador e digite a chave.'); } catch (e) { modal(`<h3>Link para outro aparelho</h3><p class="legenda">Copie e abra no outro aparelho. A chave não vai no link: ela é pedida lá.</p><textarea readonly style="width:100%;min-height:90px">${esc(l)}</textarea><div class="row" style="margin-top:12px"><button data-act="close">Fechar</button></div>`); } },
   planDesligar: () => { delete S.config.planilha; salvaLocal(); toast('Planilha desligada. Os dados continuam neste navegador.'); render(); },
 });
+/* link de conexão vindo de outro aparelho: #/conectar?u=<url> */
+const mCon = location.hash.match(/conectar\?u=([^&]+)/);
+if (mCon) { const u = decodeURIComponent(mCon[1]); history.replaceState(null, '', location.pathname + '#/base'); if (typeof render === 'function') render(); if (/^https:\/\/script\.google\.com\/.*\/exec$/.test(u)) { CON_URL = u; if (planCfg().url !== u || !planCfg().chave) { pedirChave(); return; } } }
 /* planilha fixa da equipe: pede a chave uma vez por aparelho */
 if (PLANILHA_URL && !planCfg().chave) pedirChave();
 else if (PLANILHA_URL && planCfg().url !== PLANILHA_URL) { S.config.planilha = Object.assign(planCfg(), { url: PLANILHA_URL, ultima: '' }); salvaLocal(); }
 /* ao abrir e ao voltar para a aba, busca a versão da planilha */
 if (planCfg().url) baixarPlanilha(false);
 setInterval(() => { if (planCfg().url && !document.hidden && !SYNC.pend && !SYNC.rodando && !document.querySelector('.modal-bg, dialog[open]')) baixarPlanilha(false); }, 60000); });
+let CON_URL = '';
 function pedirChave(erro) {
+  const URL_ = CON_URL || PLANILHA_URL;
   askForm('Conectar à planilha da equipe', [{ n: 'chave', l: (erro ? erro + ' ' : '') + 'Digite a chave da planilha (a mesma do Apps Script). Ela fica salva só neste aparelho.', req: true }], async (v) => {
-    S.config.planilha = { url: PLANILHA_URL, chave: v.chave.trim(), ultima: '' }; salvaLocal();
+    S.config.planilha = { url: URL_, chave: v.chave.trim(), ultima: '' }; salvaLocal();
     const r = await baixarPlanilha(true);
     if (r === 'vazia') { if (S.companies.length) { await enviarPlanilha(true); toast('Planilha conectada. Base enviada.'); } else toast('Planilha conectada. Ela ainda está vazia.'); }
     else if (r) toast('Planilha conectada. Base carregada.');

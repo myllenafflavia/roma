@@ -128,3 +128,67 @@ body.bloqueado #app{display:none}
 .login-card h1{font-size:22px;margin:8px 0 4px}
 .login-logo{height:48px;display:block;margin-bottom:8px}
 .login-erro{color:var(--alerta,#b00020);font-weight:600;margin:8px 0 0}
+
+/* ---------- barra superior, busca global e indicador da planilha ---------- */
+.app{grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto 1fr}
+.app>.side{grid-column:1;grid-row:1/span 2}
+.topbar{grid-column:2;grid-row:1;display:flex;align-items:center;gap:12px;padding:10px var(--espaco-8);background:#fff;border-bottom:1px solid var(--linha-leve);position:sticky;top:0;z-index:30}
+.app>main{grid-column:2;grid-row:2}
+.menu-btn{display:none;min-width:44px;min-height:44px;font-size:22px;padding:0;background:transparent;color:inherit;border:1px solid var(--linha-leve)}
+.busca-global{position:relative;flex:1;max-width:520px}
+.busca-global input{width:100%;min-height:40px}
+.busca-res{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--linha-leve);border-radius:var(--raio-md);box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:60vh;overflow:auto;z-index:40}
+.busca-res a{display:block;padding:10px 12px;border-bottom:1px solid var(--linha-leve);text-decoration:none}
+.busca-res a:hover,.busca-res a:focus{background:var(--fundo-suave)}
+.sync-ind{font-size:13px;white-space:nowrap;padding:4px 10px;border-radius:999px;margin-left:auto}
+.sync-ind.ok{background:#e6f4ea;color:#1e5b2e}.sync-ind.off{background:#fdeceb;color:#8a1f17}
+.side-fundo{display:none}
+details.filters>summary{list-style:none;cursor:pointer}
+details.filters>summary::-webkit-details-marker{display:none}
+details.filters>summary h3::after{content:' ▾';font-size:14px}
+details.filters[open]>summary h3::after{content:' ▴'}
+details.filters[open]>summary{margin-bottom:8px}
+
+/* ---------- fila de hoje ---------- */
+.fila-item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--linha-leve)}
+.fila-n{font-size:28px;font-weight:700;text-align:center;color:var(--rosa, #c2185b)}
+.hero{overflow:hidden}
+.bulk{flex-wrap:wrap}.bulk span{display:flex;flex-wrap:wrap;gap:6px}
+.row{flex-wrap:wrap}
+
+/* ---------- celular ---------- */
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .topbar{grid-column:1;padding:8px 12px;gap:8px}
+  .app>main{grid-column:1}
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center}
+  .sync-ind{font-size:0;width:12px;height:12px;padding:0}
+  .app>.side{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);height:100vh;z-index:60;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 24px rgba(0,0,0,.2);grid-row:auto}
+  .nav{flex-direction:column}
+  body.menu-aberto .app>.side{transform:none}
+  body.menu-aberto .side-fundo{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50}
+  main{padding:12px}
+  button,.btn,select,input:not([type=checkbox]):not([type=radio]),textarea{min-height:44px}
+  button.mini,.mini{min-height:40px;padding:8px 12px}
+  input[type=checkbox]{width:22px;height:22px}
+  .nav a{min-height:44px;display:flex;align-items:center}
+  .grid,.g2,.g3,.g4,.split,.kv{grid-template-columns:minmax(0,1fr)!important}
+  .card,.stack{min-width:0;max-width:100%}
+  .card,.kv,.kv *,li,.legenda,a{overflow-wrap:anywhere;word-break:break-word}
+  html,body{overflow-x:hidden}
+  .fila-item{grid-template-columns:44px minmax(0,1fr)}.fila-item>button{grid-column:1/-1}
+  /* base de prospects em cartões */
+  .tablewrap:has(.tbase){background:transparent;border:0;max-height:none;overflow:visible}
+  .tbase thead{display:none}
+  .tbase,.tbase tbody,.tbase tr,.tbase td{display:block;width:100%}
+  .tbase tr{background:#fff;border:1px solid var(--linha-leve);border-radius:var(--raio-md);padding:10px 12px;margin-bottom:10px;position:relative}
+  .tbase td{border:0;padding:3px 0 3px 40%;position:relative;min-height:22px;text-align:left}
+  .tbase td::before{position:absolute;left:0;width:38%;font-size:12px;color:#666}
+  .tbase td:nth-child(1){position:absolute;right:10px;top:10px;width:auto;padding:0}
+  .tbase td:nth-child(2){padding:0 40px 6px 0;font-size:16px}
+  .tbase td:nth-child(3)::before{content:'CNPJ'}.tbase td:nth-child(4)::before{content:'Sede'}
+  .tbase td:nth-child(5)::before{content:'Setor'}.tbase td:nth-child(6)::before{content:'Porte'}
+  .tbase td:nth-child(7)::before{content:'Score'}.tbase td:nth-child(8)::before{content:'Cobertura'}
+  .tbase td:nth-child(9)::before{content:'Contatos'}.tbase td:nth-child(10)::before{content:'Canal'}
+  .tbase td:nth-child(11)::before{content:'Situação'}
+}

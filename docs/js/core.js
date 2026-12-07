@@ -140,6 +140,19 @@ function alertaGrupo(c) {
   });
   return out.filter((x) => !x.mesmaPessoa || true);
 }
+/* alertas sobre a confiabilidade do contato, vindos da pesquisa ou do cadastro */
+function alertasContato(c, x) {
+  if (!x) return [];
+  const t = ((x.origem || '') + ' ' + (x.nota || '')).toLowerCase(), e = (x.email || '').toLowerCase(), dom = e.split('@')[1] || '', a = [];
+  if (/fonte n[aã]o oficial|agregador|blog/.test(t)) a.push('Fonte não oficial');
+  if (/pode ser de terceiro|terceiro/.test(t)) a.push('Pode ser de terceiro');
+  if (/ag[eê]ncia|outro dom[ií]nio|assessoria externa/.test(t)) a.push('Agência ou outro domínio');
+  if (/funda[cç][aã]o|instituto/.test(t) && !/funda|instituto/.test(dom)) a.push('Fundação ou instituto do grupo');
+  if (/edital|sem fins lucrativos|osc\b/.test(t)) a.push('Edital: confira se aceita a Romã');
+  const site = (c.site || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+  if (dom && site && !dom.endsWith(site) && !site.endsWith(dom) && !a.includes('Agência ou outro domínio') && !a.includes('Pode ser de terceiro')) a.push('Domínio diferente do site');
+  return a;
+}
 function checar(c, ct) {
   const bloq = [], avisos = [];
   const op = oppR(c);
@@ -149,6 +162,7 @@ function checar(c, ct) {
   const ultEnvio = hist(c).find((h) => h.t === 'envio'), ultResp = hist(c).find((h) => h.t === 'resposta');
   if (ultResp && (!ultEnvio || ultResp.at >= ultEnvio.at) && ultResp.tratado === false) bloq.push('Há resposta recebida ainda sem tratamento');
   alertaGrupo(c).forEach((a) => avisos.push(`${nomeC(a.c)} (mesmo grupo) já tem conversa com ${a.resp}`));
+  alertasContato(c, ct).forEach((a) => avisos.push('Contato: ' + a.toLowerCase()));
   return { bloq, avisos };
 }
 

@@ -62,5 +62,7 @@ function emp(o) {
   }, o);
 }
 
-// URL do app da Web do Apps Script da planilha da equipe. A chave NÃO fica aqui: cada aparelho digita uma vez.
+// Planilha da equipe (app da Web do Apps Script). Com URL e chave aqui, qualquer pessoa que abrir o site já entra sincronizada.
+// Atenção: o site é público, então quem tiver o endereço do site pode ler e alterar a base.
 const PLANILHA_URL = '';
+const PLANILHA_CHAVE = '';

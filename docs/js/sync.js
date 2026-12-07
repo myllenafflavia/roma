@@ -77,7 +77,8 @@ document.addEventListener('DOMContentLoaded', () => { Object.assign(ACT, {
 const mCon = location.hash.match(/conectar\?u=([^&]+)/);
 if (mCon) { const u = decodeURIComponent(mCon[1]); history.replaceState(null, '', location.pathname + '#/base'); if (typeof render === 'function') render(); if (/^https:\/\/script\.google\.com\/.*\/exec$/.test(u)) { CON_URL = u; if (planCfg().url !== u || !planCfg().chave) { pedirChave(); return; } } }
 /* planilha fixa da equipe: pede a chave uma vez por aparelho */
-if (PLANILHA_URL && !planCfg().chave) pedirChave();
+if (PLANILHA_URL && PLANILHA_CHAVE && (planCfg().url !== PLANILHA_URL || planCfg().chave !== PLANILHA_CHAVE)) { S.config.planilha = { url: PLANILHA_URL, chave: PLANILHA_CHAVE, ultima: '' }; salvaLocal(); baixarPlanilha(true).then((r) => { if (r === 'vazia' && S.companies.length) enviarPlanilha(true); }); }
+else if (PLANILHA_URL && !planCfg().chave) pedirChave();
 else if (PLANILHA_URL && planCfg().url !== PLANILHA_URL) { S.config.planilha = Object.assign(planCfg(), { url: PLANILHA_URL, ultima: '' }); salvaLocal(); }
 /* ao abrir e ao voltar para a aba, busca a versão da planilha */
 if (planCfg().url) baixarPlanilha(false);

@@ -61,3 +61,6 @@ function emp(o) {
     incompativel: '', fonte: '', opps: {}, historico: [], faixaFat: '', faixaFunc: '', nota: '',
   }, o);
 }
+
+// URL do app da Web do Apps Script da planilha da equipe. A chave NÃO fica aqui: cada aparelho digita uma vez.
+const PLANILHA_URL = '';

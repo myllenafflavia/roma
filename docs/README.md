@@ -51,3 +51,7 @@ No GitHub: *Settings > Pages > Build and deployment > Deploy from a branch*, esc
 ## Login
 
 O painel abre com login (pessoa e senha). A senha também decifra a base inicial publicada em `docs/data/base_inicial.enc.json`, criptografada com AES-GCM. Para trocar a senha, gere o arquivo de novo: `SENHA='nova-senha' node tools/cifrar_base.mjs base.json docs/data/base_inicial.enc.json` (a senha antiga deixa de funcionar). Sem servidor, o login não protege o que já está salvo num navegador além de esconder a tela, e o índice da Receita continua aberto (é dado público).
+
+## Banco de dados (Supabase)
+
+A base fica na tabela `estado` do projeto Supabase (uma linha, `id = principal`). O login usa os usuários de Authentication > Users; sem login as regras da tabela não entregam nada. Cada alteração vai para o banco em segundo plano e, a cada 20 segundos, o site traz o que a outra pessoa mudou. Se as duas editarem ao mesmo tempo, as versões são juntadas empresa por empresa. Sem internet, o trabalho fica salvo no aparelho e é enviado quando a conexão volta.

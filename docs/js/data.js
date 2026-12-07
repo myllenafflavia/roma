@@ -66,3 +66,7 @@ function emp(o) {
 // Atenção: o site é público, então quem tiver o endereço do site pode ler e alterar a base.
 const PLANILHA_URL = '';
 const PLANILHA_CHAVE = '';
+
+/* Banco de dados (Supabase). A chave publicável pode ficar no site: sem login ela não lê nada (regras de acesso na tabela). */
+const SUPA_URL = 'https://kdcmnncktyqicxjiswur.supabase.co';
+const SUPA_KEY = 'sb_publishable_PnI9olpzJKXMXYlBV7iGRw_7v9HKF0d';

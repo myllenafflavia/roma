@@ -192,3 +192,4 @@ details.filters[open]>summary{margin-bottom:8px}
   .tbase td:nth-child(9)::before{content:'Contatos'}.tbase td:nth-child(10)::before{content:'Canal'}
   .tbase td:nth-child(11)::before{content:'Situação'}
 }
+.sobre p,.sobre li{line-height:1.6}.sobre ol,.sobre ul{padding-left:20px}

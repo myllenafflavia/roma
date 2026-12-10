@@ -17,6 +17,7 @@ async function salicGet(caminho, limite = 150000) {
     catch (e) { clearTimeout(t); if (e.name === 'AbortError') throw new Error('O SALIC está lento agora e não respondeu em 2 minutos e meio. Tente de novo daqui a pouco, ou com menos filtros.'); await new Promise((ok) => setTimeout(ok, 2000)); continue; }
     clearTimeout(t);
     if (r.status === 404) return null;
+    if (r.status >= 500) throw new Error('O SALIC, do Ministério da Cultura, está fora do ar agora (erro ' + r.status + '). Não é problema da plataforma nem dos filtros: tente de novo mais tarde.');
     const txt = await r.text();
     try { return JSON.parse(txt); } catch (e) { throw new Error('O SALIC recusou essa combinação de filtros. Tente mudar ou tirar um dos filtros.'); }
   }

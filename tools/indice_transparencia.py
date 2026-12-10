@@ -6,6 +6,12 @@ Uso: python3 tools/indice_transparencia.py --saida docs/data/transparencia.json
 Precisa da chave gratuita da API (https://portaldatransparencia.gov.br/api-de-dados/cadastrar-email) no cabeçalho
 chave-api-dados. Neste projeto ela é injetada pela rede do ambiente; fora dele, defina PORTAL_CHAVE.
 
+Modos:
+  (padrão)  baixa tudo: emendas desde --desde e todos os convênios (leva cerca de 1 hora; o Portal limita as consultas).
+  --rapido  mantém os convênios do arquivo atual e atualiza só as emendas dos dois últimos anos (poucos minutos).
+            A API não permite buscar só os convênios novos: o filtro de data dela usa a data em que o Portal
+            reprocessou o registro, e isso acontece com todos todo mês. Rode o modo completo uma vez por mês.
+
 Conjuntos:
   c: convênios e parcerias firmados pelo Ministério da Cultura e entidades vinculadas
   e: emendas parlamentares da função Cultura (código 13), por ano
@@ -88,12 +94,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--saida', default='docs/data/transparencia.json')
     ap.add_argument('--desde', type=int, default=2015)
+    ap.add_argument('--rapido', action='store_true', help='atualiza só as emendas dos dois últimos anos')
     a = ap.parse_args()
-    anos = list(range(a.desde, int(time.strftime('%Y')) + 1))
-    dados = {'gerado': time.strftime('%Y-%m-%d'), 'fonte': 'Portal da Transparência, Controladoria-Geral da União (api.portaldatransparencia.gov.br)',
-             'colunas': {'c': ['orgao', 'numero', 'objeto', 'situacao', 'convenente', 'cnpj', 'tipo', 'municipio', 'uf', 'inicio', 'fim', 'valor', 'liberado', 'contrapartida', 'instrumento', 'codigo'],
-                         'e': ['codigo', 'ano', 'tipo', 'autor', 'localidade', 'subfuncao', 'empenhado', 'liquidado', 'pago']},
-             'e': emendas(anos), 'c': convenios()}
+    hoje = int(time.strftime('%Y'))
+    colunas = {'c': ['orgao', 'numero', 'objeto', 'situacao', 'convenente', 'cnpj', 'tipo', 'municipio', 'uf', 'inicio', 'fim', 'valor', 'liberado', 'contrapartida', 'instrumento', 'codigo'],
+               'e': ['codigo', 'ano', 'tipo', 'autor', 'localidade', 'subfuncao', 'empenhado', 'liquidado', 'pago']}
+    if a.rapido:
+        atual = json.load(open(a.saida, encoding='utf-8'))
+        anos = [hoje - 1, hoje]
+        e = [x for x in atual['e'] if x[1] not in anos] + emendas(anos)
+        c, gerado_c = atual['c'], atual.get('gerado_convenios', atual['gerado'])
+    else:
+        e, c, gerado_c = emendas(list(range(a.desde, hoje + 1))), convenios(), time.strftime('%Y-%m-%d')
+    dados = {'gerado': time.strftime('%Y-%m-%d'), 'gerado_convenios': gerado_c,
+             'fonte': 'Portal da Transparência, Controladoria-Geral da União (api.portaldatransparencia.gov.br)',
+             'colunas': colunas, 'e': sorted(e, key=lambda x: (x[1], x[0])), 'c': c}
     json.dump(dados, open(a.saida, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"pronto: {len(dados['c'])} convênios, {len(dados['e'])} emendas", flush=True)
 

@@ -33,7 +33,7 @@
     const ic = Object.fromEntries(D.colunas.c.map((k, i) => [k, i])), ie = Object.fromEntries(D.colunas.e.map((k, i) => [k, i]));
     C = D.c.map((r) => { const o = {}; for (const k in ic) o[k] = r[ic[k]]; o.ano = (o.inicio || '').slice(0, 4); o._b = norm([o.objeto, o.convenente, o.municipio, o.numero, o.cnpj].join(' ')); return o; });
     E = D.e.map((r) => { const o = {}; for (const k in ie) o[k] = r[ie[k]]; o.uf = ufDe(o.localidade); o._b = norm([o.autor, o.localidade, o.subfuncao, o.codigo].join(' ')); return o; });
-    $('#tpAtual').textContent = `Atualizado em ${dt(D.gerado)}: ${C.length.toLocaleString('pt-BR')} convênios e ${E.length.toLocaleString('pt-BR')} emendas.`;
+    $('#tpAtual').textContent = `${C.length.toLocaleString('pt-BR')} convênios (atualizados em ${dt(D.gerado_convenios || D.gerado)}) e ${E.length.toLocaleString('pt-BR')} emendas (atualizadas em ${dt(D.gerado)}).`;
     rota();
   }
 
@@ -92,7 +92,7 @@
       <h2>O que não aparece</h2>
       <p>Patrocínios pela Lei Rouanet (estão na aba Projetos culturais da plataforma de captação), repasses fundo a fundo da Lei Paulo Gustavo e da PNAB para estados e municípios, e os editais que estados e prefeituras fazem com esse dinheiro. Esses repasses ficam em outros sistemas, e a API do Portal não os libera para consulta.</p>
       <h2>Fonte e atualização</h2>
-      <p>Dados da API do <a href="https://portaldatransparencia.gov.br/" target="_blank" rel="noopener">Portal da Transparência</a>, da Controladoria-Geral da União, baixados em ${dt(D.gerado)}. Emendas desde ${Math.min(...E.map((o) => o.ano))}. Valores em reais da época, sem correção pela inflação. Para conferir um registro, busque pelo número do convênio ou da emenda no Portal.</p></div>`;
+      <p>Dados da API do <a href="https://portaldatransparencia.gov.br/" target="_blank" rel="noopener">Portal da Transparência</a>, da Controladoria-Geral da União, baixados em ${dt(D.gerado_convenios || D.gerado)} (convênios) e ${dt(D.gerado)} (emendas). As emendas dos dois últimos anos são atualizadas com mais frequência, porque os valores pagos mudam ao longo do ano. Emendas desde ${Math.min(...E.map((o) => o.ano))}. Valores em reais da época, sem correção pela inflação. Para conferir um registro, busque pelo número do convênio ou da emenda no Portal.</p></div>`;
   }
 
   /* ---------- peças ---------- */

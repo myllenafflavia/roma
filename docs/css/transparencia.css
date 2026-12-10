@@ -1,0 +1,51 @@
+/* Portal "Dinheiro público na cultura": usa os tokens da Romã definidos em app.css */
+body{background:var(--fundo-suave)}
+.tp-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--vinho);color:#fff;padding:12px 32px;position:sticky;top:0;z-index:20}
+.tp-marca{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700}
+.tp-marca img{height:34px}
+.tp-nav{display:flex;gap:4px;flex-wrap:wrap}
+.tp-nav a{color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:var(--raio-pilula);min-height:40px;display:inline-flex;align-items:center}
+.tp-nav a:hover{background:rgba(255,255,255,.12)}
+.tp-nav a[aria-current=page]{background:var(--rosa)}
+.tp-hero{position:relative;overflow:hidden;background:var(--rosa);color:#fff;padding:40px 32px 44px}
+.tp-hero h1,.tp-hero .rotulo{color:#fff}
+.tp-hero p{max-width:720px}
+.tp-hero .legenda{color:#fbe6ee}
+.tp-hero-txt{position:relative;z-index:1}
+.tp-sementes{position:absolute;right:24px;top:10px;height:150px;opacity:.35}
+.tp-main{max-width:1240px;margin:0 auto;padding:24px 32px 48px}
+.tp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tp-kpi{background:#fff;border:1px solid var(--linha-leve);border-radius:var(--raio-md);padding:14px 16px}
+.tp-kpi b{display:block;font-size:24px;line-height:30px;color:var(--vinho)}
+.tp-kpi span{font-size:13px;color:var(--texto-suave);font-weight:500}
+.tp-filtros{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:12px;align-items:end;background:#fff;border:1px solid var(--linha-leve);border-radius:var(--raio-md);padding:16px;margin-bottom:12px}
+.tp-filtros .field{margin:0}
+.tp-barra{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tp-tabela{background:#fff;border:1px solid var(--linha-leve);border-radius:var(--raio-md);overflow:auto}
+.tp-tabela table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tp-tabela th{position:sticky;top:0;background:var(--fundo-suave);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;white-space:nowrap}
+.tp-tabela th button{all:unset;cursor:pointer;font:inherit}
+.tp-tabela th button:focus-visible{outline:3px solid var(--rosa)}
+.tp-tabela td{padding:10px 12px;border-top:1px solid var(--linha-leve);vertical-align:top}
+.tp-tabela td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tp-objeto{max-width:420px}
+.tp-pag{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px}
+.tp-sobre{background:#fff;border:1px solid var(--linha-leve);border-radius:var(--raio-md);padding:24px;max-width:860px}
+.tp-sobre h2{margin:16px 0 8px}.tp-sobre h2:first-child{margin-top:0}
+.tp-sobre p,.tp-sobre li{line-height:1.65}
+.tp-rodape{text-align:center;padding:24px 16px 40px;color:var(--texto-suave);font-size:13px}
+@media (max-width:900px){
+  .tp-top{padding:10px 14px}.tp-hero{padding:28px 16px}.tp-main{padding:16px 12px 40px}
+  .tp-hero h1{font-size:30px;line-height:36px}.tp-sementes{height:90px;opacity:.25}
+  .tp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tp-filtros{grid-template-columns:1fr 1fr}.tp-filtros .field:first-child{grid-column:1/-1}
+  .tp-tabela thead{display:none}
+  .tp-tabela table,.tp-tabela tbody,.tp-tabela tr,.tp-tabela td{display:block;width:100%}
+  .tp-tabela tr{padding:10px 12px;border-top:1px solid var(--linha-leve)}
+  .tp-tabela td{border:0;padding:2px 0 2px 42%;position:relative;text-align:left}
+  .tp-tabela td.num{text-align:left}
+  .tp-tabela td::before{content:attr(data-l);position:absolute;left:0;width:40%;font-size:12px;color:var(--texto-suave);font-weight:600}
+  .tp-tabela td:first-child{padding-left:0;font-weight:700}.tp-tabela td:first-child::before{content:none}
+  .tp-objeto{max-width:none}
+  button,select,input{min-height:44px}
+}

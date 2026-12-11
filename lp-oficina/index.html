@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O Mapa do Projeto: oficina de projetos culturais para editais | Romã Atômica</title>
+<meta name="description" content="Oficina ao vivo de 4 horas pra artistas e produtores culturais entenderem como funciona uma inscrição em edital e darem os primeiros passos com seu projeto. Sábado, 30 de janeiro de 2027.">
+<meta property="og:title" content="O Mapa do Projeto: oficina de projetos culturais para editais">
+<meta property="og:description" content="Tem uma ideia de projeto cultural e trava na hora de preencher o edital? Oficina ao vivo da Romã Atômica, sábado, 30 de janeiro de 2027.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#b7336a">
+<link rel="icon" href="img/roma-solida-branco.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400..900;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#b7336a;--malva:#a77f90;--vinho:#581f33;--ameixa:#72435b;--suave:#f6eef1;--dest:#eba6c3;--txt-suave:#e8d9df;
+  --e1:4px;--e2:8px;--e4:16px;--e6:24px;--e8:32px;--e12:48px;--md:12px;--pil:999px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:26px;color:var(--vinho);background:#fff;-webkit-font-smoothing:antialiased;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--e8)}
+section{padding:calc(var(--e12) + var(--e6)) 0}
+h1{font-size:clamp(34px,5.6vw,58px);line-height:1.08;font-weight:800;letter-spacing:-.015em}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+h3{font-size:20px;line-height:26px;font-weight:700}
+.rotulo{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:var(--e4)}
+.lead{font-size:18px;line-height:30px;margin-top:var(--e6);max-width:34em}
+.texto{margin-top:var(--e4);max-width:38em}
+.legenda{font-size:13px;line-height:20px;font-weight:500}
+.btn{display:inline-block;padding:18px 32px;border:2px solid transparent;border-radius:var(--pil);font:800 14px/18px Montserrat,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;text-align:center;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(88,31,51,.3)}
+.btn-branco{background:#fff;color:var(--vinho)}
+.btn-rosa{background:var(--rosa);color:#fff}
+.btn-linha{border-color:currentColor}
+a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--vinho);outline-offset:3px}
+.escuro a:focus-visible,.escuro .btn:focus-visible{outline-color:#fff}
+
+/* barra e cabeçalho */
+.barra{background:var(--vinho);color:#fff;text-align:center;font-size:13px;line-height:20px;font-weight:700;padding:10px var(--e4);letter-spacing:.02em}
+.barra b{color:var(--dest)}
+.topo{background:#fff;border-bottom:1px solid var(--suave)}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:var(--e4);padding-bottom:var(--e4)}
+.topo img{height:38px;width:auto}
+.topo .btn{padding:12px 22px;font-size:12px}
+
+/* hero */
+.hero{background:var(--rosa);color:#fff;position:relative;overflow:hidden;padding-top:calc(var(--e12) + var(--e4))}
+.hero::after{content:"";position:absolute;right:-60px;bottom:-60px;width:360px;height:360px;background:url(img/sementes-branco.png) center/contain no-repeat;opacity:.14;pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:var(--e12);align-items:center;position:relative;z-index:1}
+.hero .lead{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:var(--e2);margin-top:var(--e6)}
+.chip{padding:8px 16px;border-radius:var(--pil);background:#fff;color:var(--vinho);font-weight:700;font-size:13px;line-height:16px}
+.chip:nth-child(even){background:var(--vinho);color:#fff}
+.hero .cta-bloco{margin-top:var(--e8)}
+.micro{margin-top:var(--e4);font-size:13px;line-height:20px;font-weight:500;color:var(--txt-suave)}
+.ingresso{background:#fff;color:var(--vinho);border-radius:var(--md);box-shadow:0 30px 70px rgba(88,31,51,.4);transform:rotate(2deg);overflow:hidden}
+.ingresso .cima{padding:var(--e6);display:flex;gap:var(--e4);align-items:center;border-bottom:3px dashed var(--malva)}
+.ingresso .cima img{width:92px;border-radius:4px;box-shadow:0 10px 24px rgba(88,31,51,.3);transform:rotate(-4deg);flex:none}
+.ingresso .cima p{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rosa)}
+.ingresso .cima h3{font-size:24px;line-height:28px;margin-top:var(--e1)}
+.ingresso dl{padding:var(--e6);display:grid;grid-template-columns:1fr 1fr;gap:var(--e4)}
+.ingresso dt{font-size:11px;line-height:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ameixa)}
+.ingresso dd{font-weight:700;margin-top:2px}
+.ingresso .preco{padding:0 var(--e6) var(--e6);display:flex;align-items:baseline;gap:var(--e2)}
+.ingresso .preco b{font-size:44px;line-height:1;font-weight:800;color:var(--rosa)}
+.ingresso .preco span{font-size:13px;font-weight:600}
+
+/* personas */
+.suave{background:var(--suave)}
+.cabeca{max-width:40em;margin-bottom:var(--e8)}
+.personas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--e6)}
+.persona{background:#fff;border-radius:var(--md);padding:var(--e8);border:1px solid var(--malva);display:flex;flex-direction:column}
+.persona .num{width:40px;height:40px;border-radius:50%;background:var(--rosa);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:var(--e4)}
+.persona q{display:block;font-size:19px;line-height:28px;font-weight:700;quotes:"“" "”"}
+.persona .dor{margin-top:var(--e4);color:var(--ameixa)}
+.persona .sol{margin-top:auto;padding-top:var(--e4);border-top:1px solid var(--suave);font-weight:600}
+.persona .sol b{display:block;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--rosa);margin:var(--e4) 0 var(--e1)}
+.nota{margin-top:var(--e8);font-weight:600;max-width:40em}
+
+/* virada */
+.virada{background:var(--vinho);color:#fff}
+.virada .wrap{max-width:860px;text-align:center}
+.virada h2{font-size:clamp(26px,3.6vw,38px)}
+.virada p{margin-top:var(--e6);font-size:18px;line-height:30px;color:var(--txt-suave)}
+.virada em{font-style:normal;color:var(--dest);font-weight:700}
+
+/* programação */
+.prog{list-style:none;padding:0;margin:0;position:relative;display:grid;gap:var(--e4);max-width:820px}
+.prog li{display:grid;grid-template-columns:150px 1fr;gap:var(--e6);padding:var(--e6);border-radius:var(--md);background:var(--suave);align-items:start}
+.prog .qd{font-size:12px;line-height:16px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa);padding-top:5px}
+.prog li.pausa{background:#fff;border:2px dashed var(--malva);text-align:center;display:block;font-weight:700;color:var(--ameixa)}
+.prog h3{margin-bottom:var(--e1)}
+
+/* quem */
+.quem .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:var(--e12);align-items:center}
+.quem figure img{border-radius:var(--md);aspect-ratio:4/3;object-fit:cover;object-position:30% 40%;width:100%;box-shadow:0 24px 60px rgba(88,31,51,.25)}
+.quem figcaption{margin-top:var(--e2)}
+.provas{list-style:none;padding:0;margin:var(--e6) 0 0;display:grid;gap:var(--e2)}
+.provas li{padding-left:var(--e6);position:relative;font-weight:600}
+.provas li::before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;background:var(--rosa)}
+
+/* oferta */
+.oferta{background:var(--rosa);color:#fff}
+.oferta .wrap{max-width:900px}
+.caixa{background:#fff;color:var(--vinho);border-radius:var(--md);padding:var(--e8);box-shadow:0 30px 70px rgba(88,31,51,.4);margin-top:var(--e8)}
+.caixa .topo-c{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--e4);align-items:flex-end}
+.caixa .preco b{font-size:clamp(48px,8vw,72px);line-height:1;font-weight:800;color:var(--rosa)}
+.caixa .preco span{display:block;font-size:13px;font-weight:600;margin-top:var(--e1)}
+.itens{list-style:none;padding:0;margin:var(--e6) 0;display:grid;gap:var(--e2)}
+.itens li{padding-left:34px;position:relative;font-weight:600}
+.itens li::before{content:"";position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--rosa) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.caixa .btn{width:100%;font-size:16px;padding:22px 32px}
+.contagem{margin-top:var(--e4);text-align:center;font-weight:700;font-size:14px}
+.aviso{margin-top:var(--e4);font-size:13px;line-height:20px;text-align:center;color:var(--ameixa)}
+
+/* faq */
+.faq{max-width:820px}
+details{border-bottom:1px solid var(--malva);padding:var(--e4) 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;line-height:26px;list-style:none;display:flex;justify-content:space-between;gap:var(--e4)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;line-height:26px;color:var(--rosa);font-weight:500}
+details[open] summary::after{content:"–"}
+details p{margin-top:var(--e2);max-width:40em}
+
+/* ebook */
+.ebook .wrap{display:grid;grid-template-columns:200px 1fr;gap:var(--e8);align-items:center}
+.ebook img{border-radius:6px;box-shadow:0 20px 44px rgba(88,31,51,.35);transform:rotate(-4deg)}
+
+/* final */
+.final{background:var(--vinho);color:#fff;text-align:center}
+.final .wrap{max-width:760px}
+.final p{margin-top:var(--e4);color:var(--txt-suave)}
+.final .btn{margin-top:var(--e8)}
+footer{background:#3f1424;color:var(--txt-suave);padding:var(--e8) 0;font-size:13px;line-height:20px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:var(--e4);justify-content:space-between;align-items:center}
+footer img{height:34px;filter:brightness(0) invert(1)}
+
+/* barra fixa no celular */
+.fixa{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--malva);padding:12px var(--e4) calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:var(--e4);transform:translateY(110%);transition:transform .3s;box-shadow:0 -10px 30px rgba(88,31,51,.15)}
+.fixa.on{transform:none}
+.fixa b{display:block;font-size:20px;line-height:24px;color:var(--rosa)}
+.fixa span{font-size:12px;line-height:16px;font-weight:600}
+.fixa .btn{padding:14px 20px;font-size:13px;white-space:nowrap}
+
+.rev{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.rev.vis{opacity:1;transform:none}
+body.encerrado [data-cta],body.encerrado .fixa,body.encerrado .contagem{display:none}
+.msg-enc{display:none;margin-top:var(--e6);font-weight:700}
+body.encerrado .msg-enc{display:block}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rev{opacity:1;transform:none;transition:none}.btn,.fixa{transition:none}}
+@media(min-width:901px){.fixa{display:none}body{padding-bottom:0}}
+@media(max-width:900px){
+  .wrap{padding:0 var(--e4)}
+  section{padding:var(--e12) 0}
+  .hero .wrap,.quem .wrap{grid-template-columns:1fr}
+  .ingresso{transform:none}
+  .prog li{grid-template-columns:1fr;gap:var(--e1)}
+  .ebook .wrap{grid-template-columns:120px 1fr}
+  .caixa{padding:var(--e6)}
+  .topo .btn{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="barra">Turma piloto · <b>Sábado, 30 de janeiro, das 9h às 13h</b> · Online, ao vivo · Vagas limitadas</div>
+
+<header class="topo">
+  <div class="wrap">
+    <img src="img/logo-rosa.svg" alt="Romã Atômica">
+    <a class="btn btn-rosa" href="#inscricao" data-cta>Quero me inscrever</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 1. HERO ============ -->
+<section class="hero escuro">
+  <div class="wrap">
+    <div>
+      <p class="rotulo">Oficina ao vivo · Romã Atômica</p>
+      <h1>Tem uma ideia de projeto cultural e trava na hora de preencher o edital?</h1>
+      <p class="lead">O Mapa do Projeto é uma oficina ao vivo da Romã Atômica para artistas e produtores culturais que querem entender como funciona uma inscrição em edital e dar os primeiros passos com seu projeto.</p>
+      <div class="chips" aria-label="Resumo da oficina">
+        <span class="chip">Sáb, 30 de janeiro</span>
+        <span class="chip">9h às 13h (Brasília)</span>
+        <span class="chip">4 horas ao vivo</span>
+        <span class="chip">Google Meet</span>
+      </div>
+      <div class="cta-bloco">
+        <a class="btn btn-branco" id="ctaHero" href="#inscricao" data-cta>Quero me inscrever por R$ 97</a>
+        <p class="micro">Você finaliza a inscrição na página de pagamento. Turma piloto com vagas limitadas.</p>
+      </div>
+    </div>
+    <aside class="ingresso rev" aria-label="Resumo da oferta">
+      <div class="cima">
+        <img src="img/ebook-capa.jpg" alt="Capa do e-book Como escrever um projeto cultural para edital, referência da oficina">
+        <div>
+          <p>Oficina de projetos culturais para editais</p>
+          <h3>O Mapa do Projeto</h3>
+        </div>
+      </div>
+      <dl>
+        <div><dt>Data</dt><dd>Sábado, 30/01/2027</dd></div>
+        <div><dt>Horário</dt><dd>9h às 13h</dd></div>
+        <div><dt>Formato</dt><dd>Ao vivo, pelo Google Meet</dd></div>
+        <div><dt>Duração</dt><dd>4 horas</dd></div>
+      </dl>
+      <div class="preco"><b>R$ 97</b><span>inscrição individual</span></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 2. PERSONAS ============ -->
+<section class="suave">
+  <div class="wrap">
+    <div class="cabeca">
+      <p class="rotulo" style="color:var(--rosa)">Pra quem é</p>
+      <h2>Você tem uma ideia. O edital é que parece difícil.</h2>
+      <p class="texto">A oficina é pra artistas e produtores culturais que têm uma ideia ou já realizam projetos, mas ainda se perdem nas regras, nos documentos e nos formulários dos editais. Você se reconhece em alguma destas situações?</p>
+    </div>
+    <div class="personas">
+      <article class="persona rev">
+        <span class="num">1</span>
+        <q>Nunca me inscrevi num edital e não sei por onde começar.</q>
+        <p class="dor">Você tem a ideia na cabeça, mas não sabe o que escrever em cada campo nem como o processo funciona do início ao fim.</p>
+        <div class="sol"><b>Na oficina</b>Você entende como funciona uma inscrição, passo a passo, e dá os primeiros passos com o seu projeto.</div>
+      </article>
+      <article class="persona rev">
+        <span class="num">2</span>
+        <q>Abri o formulário, travei e deixei pra lá.</q>
+        <p class="dor">Os documentos, as regras e os campos pesaram, e o projeto ficou parado no meio do caminho.</p>
+        <div class="sol"><b>Na oficina</b>Você organiza o projeto antes de abrir o formulário e transforma a inscrição em etapas menores.</div>
+      </article>
+      <article class="persona rev">
+        <span class="num">3</span>
+        <q>Já tentei me inscrever e ainda não entendo bem o que a chamada pede.</q>
+        <p class="dor">Você conhece o processo, mas fica em dúvida sobre o que o edital exige e como responder a cada ponto.</p>
+        <div class="sol"><b>Na oficina</b>Você aprende a ler a chamada e a conectar o seu projeto ao que ela pede.</div>
+      </article>
+    </div>
+    <p class="nota">Se você se reconheceu em alguma delas, essa turma foi pensada pra você.</p>
+  </div>
+</section>
+
+<!-- ============ 3. VIRADA ============ -->
+<section class="virada">
+  <div class="wrap">
+    <h2>O que trava quase nunca é a sua ideia. É o caminho até o formulário.</h2>
+    <p>Edital tem regras, documentos, campos e prazo. Sem um método, tudo isso parece um idioma à parte. A Romã Atômica acompanha artistas na escrita de propostas desde 2020, e a oficina leva esse método pra sala: <em>O Mapa do Projeto</em>, criado por Amara Hartmann.</p>
+  </div>
+</section>
+
+<!-- ============ 4. PROGRAMAÇÃO ============ -->
+<section>
+  <div class="wrap">
+    <div class="cabeca">
+      <p class="rotulo" style="color:var(--rosa)">O que vamos fazer</p>
+      <h2>Quatro horas, ao vivo, pra tirar o seu projeto do papel</h2>
+      <p class="texto">A oficina tem como referência o e-book <em>Como escrever um projeto cultural para edital?</em>, com perguntas, exemplos e fichas pra organizar a sua ideia e montar o mapa do projeto.</p>
+    </div>
+    <!-- CONFIRMAR COM A PRODUÇÃO: títulos e descrições dos blocos (o plano ainda não define a programação) -->
+    <ol class="prog">
+      <li class="rev"><span class="qd">Abertura</span><div><h3>Boas-vindas e como vai funcionar</h3><p>Apresentação da oficina, do método O Mapa do Projeto e do caminho das quatro horas.</p></div></li>
+      <li class="rev"><span class="qd">Bloco 1</span><div><h3>Ler o edital sem se perder</h3><p>O que a chamada pede e como separar o que é exigência do que é opcional.</p></div></li>
+      <li class="rev"><span class="qd">Bloco 2</span><div><h3>Objetivos e apresentação do projeto</h3><p>Como explicar o que você propõe de um jeito claro pra quem vai avaliar.</p></div></li>
+      <li class="pausa">Intervalo</li>
+      <li class="rev"><span class="qd">Bloco 3</span><div><h3>Atividades, cronograma e orçamento</h3><p>Como ligar o que você vai fazer, em quanto tempo e com quais custos.</p></div></li>
+      <li class="rev"><span class="qd">Encerramento</span><div><h3>Próximos passos</h3><p>Como seguir com a inscrição do seu projeto depois da oficina.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 5. QUEM ============ -->
+<section class="quem suave">
+  <div class="wrap">
+    <figure class="rev">
+      <img src="img/fundadoras.jpg" alt="Amara Hartmann e Paloma Rodrigues, fundadoras da Romã Atômica, em pé numa sala de exposição" loading="lazy">
+      <figcaption class="legenda">Amara Hartmann e Paloma Rodrigues, fundadoras da Romã Atômica</figcaption>
+    </figure>
+    <div>
+      <p class="rotulo" style="color:var(--rosa)">Quem está por trás</p>
+      <h2>Uma produtora cultural que escreve e realiza projetos</h2>
+      <p class="texto">A Romã Atômica produz espetáculos, livros e projetos audiovisuais desde 2020. O Mapa do Projeto nasceu do trabalho de Amara Hartmann acompanhando artistas de diferentes áreas na escrita de propostas.</p>
+      <ul class="provas">
+        <li>A ópera <em>A Noiva do Mar</em>, com três apresentações na cúpula do Theatro Municipal de São Paulo</li>
+        <li><em>Contos Moratenses</em>, antologia com cinco contos de autores de Francisco Morato</li>
+        <li><em>Lella Ligeira</em>, espetáculo autoral sobre a piloto Lella Lombardi</li>
+      </ul>
+      <!-- CONFIRMAR: quem conduz a oficina e quem apoia (o plano deixa em aberto) -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. OFERTA ============ -->
+<section class="oferta escuro" id="inscricao">
+  <div class="wrap">
+    <p class="rotulo">Turma piloto</p>
+    <h2>Garanta sua vaga na primeira turma de O Mapa do Projeto</h2>
+    <p class="lead">Uma manhã de sábado pra sair do travamento e dar os primeiros passos com o seu projeto.</p>
+    <div class="caixa">
+      <div class="topo-c">
+        <div><p class="rotulo" style="color:var(--rosa);margin:0">O Mapa do Projeto</p><h3>Oficina de projetos culturais para editais</h3></div>
+        <div class="preco"><b>R$ 97</b><span>inscrição individual</span></div>
+      </div>
+      <ul class="itens">
+        <li>Oficina ao vivo de 4 horas pelo Google Meet</li>
+        <li>Sábado, 30 de janeiro de 2027, das 9h às 13h, horário de Brasília</li>
+        <li>Método O Mapa do Projeto, criado por Amara Hartmann</li>
+        <li>Confirmação da vaga e orientações por e-mail depois do pagamento</li>
+      </ul>
+      <a class="btn btn-rosa" id="ctaOferta" href="#" data-cta>Quero me inscrever por R$ 97</a>
+      <p class="contagem" id="contagem" hidden></p>
+      <p class="msg-enc">As inscrições desta turma foram encerradas. Fique de olho nas próximas turmas da Romã.</p>
+      <p class="aviso">Turma piloto com vagas limitadas. A inscrição é feita na página de pagamento.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. FAQ ============ -->
+<section>
+  <div class="wrap">
+    <div class="cabeca"><p class="rotulo" style="color:var(--rosa)">Perguntas frequentes</p><h2>Ainda com dúvida?</h2></div>
+    <div class="faq">
+      <details><summary>Preciso já ter um projeto pronto?</summary><p>Não. A oficina é pra quem tem uma ideia ou já realiza projetos e ainda se perde nas regras, nos documentos e nos formulários dos editais. Você vem com a ideia e sai com os primeiros passos.</p></details>
+      <details><summary>Como será a oficina?</summary><p>Ao vivo, pelo Google Meet, em 4 horas, no sábado, 30 de janeiro de 2027, das 9h às 13h, horário de Brasília.</p></details>
+      <details><summary>Quanto custa e como me inscrevo?</summary><p>A inscrição custa R$ 97. Você clica em "Quero me inscrever" e finaliza na página de pagamento.</p></details>
+      <details><summary>Como recebo o link da aula?</summary><p>Depois da confirmação do pagamento, você recebe a confirmação da vaga e os próximos passos por e-mail. Na véspera, enviamos o link, o horário e as orientações pra aula.</p></details>
+      <details><summary>Por que é uma turma piloto?</summary><p>É a primeira turma da oficina. Queremos entender as dúvidas e as necessidades de quem participa pra orientar as próximas formações da Romã em produção cultural.</p></details>
+      <details><summary>Quem organiza a oficina?</summary><p>A Romã Atômica, produtora cultural criada em 2020, que produz espetáculos, livros e projetos audiovisuais. Qualquer dúvida, escreva pra <a href="mailto:romaatomica@gmail.com">romaatomica@gmail.com</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. E-BOOK ============ -->
+<section class="ebook suave">
+  <div class="wrap">
+    <img src="img/ebook-capa.jpg" alt="Capa do e-book Como escrever um projeto cultural para edital" loading="lazy">
+    <div>
+      <h3>Quer conhecer o método antes de decidir?</h3>
+      <p class="texto">Baixe o e-book gratuito <em>Como escrever um projeto cultural para edital?</em>, a referência da oficina, com 19 páginas de perguntas, exemplos e fichas.</p>
+      <p style="margin-top:16px"><a class="btn btn-linha" href="ebook/Como-escrever-um-projeto-cultural-para-edital.pdf" download data-evento="ebook">Baixar o e-book</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. CTA FINAL ============ -->
+<section class="final escuro">
+  <div class="wrap">
+    <h2>Sua ideia merece chegar ao formulário.</h2>
+    <p>No dia 30 de janeiro, das 9h às 13h, a gente começa o caminho juntos.</p>
+    <a class="btn btn-branco" id="ctaFinal" href="#" data-cta>Quero me inscrever por R$ 97</a>
+    <p class="msg-enc">As inscrições desta turma foram encerradas.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="img/logo-rosa.svg" alt="Romã Atômica">
+    <p>Dúvidas? <a href="mailto:romaatomica@gmail.com">romaatomica@gmail.com</a> · © Romã Atômica</p>
+  </div>
+</footer>
+
+<div class="fixa" id="fixa" aria-hidden="true">
+  <div><b>R$ 97</b><span>Sáb, 30/01 · 9h às 13h</span></div>
+  <a class="btn btn-rosa" href="#" data-cta tabindex="-1">Quero me inscrever</a>
+</div>
+
+<script>
+/* ============ CONFIGURAÇÃO: é aqui que você mexe ============ */
+var CONFIG = {
+  // 'vendas' (botão leva ao checkout), 'lista' (botão leva à lista de espera) ou 'encerrado'
+  estado: 'vendas',
+  // LINK DO CHECKOUT: cole aqui o endereço da página de pagamento
+  checkoutUrl: '#inscricao',
+  // Link da lista de espera (usado só se estado = 'lista')
+  listaUrl: '',
+  // Início da oficina. Depois dessa data a página passa sozinha para 'encerrado'.
+  dataOficina: '2027-01-30T09:00:00-03:00',
+  // Rastreamento (deixe vazio se não usar)
+  metaPixelId: '',   // ex.: '123456789012345'
+  ga4Id: ''          // ex.: 'G-XXXXXXXXXX'
+};
+
+/* ============ ESTADO E LINKS ============ */
+var agora = Date.now(), inicio = new Date(CONFIG.dataOficina).getTime();
+if (!isNaN(inicio) && agora > inicio) CONFIG.estado = 'encerrado';
+if (CONFIG.estado === 'encerrado') document.body.classList.add('encerrado');
+
+function destino() {
+  var url = CONFIG.estado === 'lista' ? CONFIG.listaUrl : CONFIG.checkoutUrl;
+  if (!url) { console.warn('Defina CONFIG.checkoutUrl (ou listaUrl) com o link do botão.'); return '#inscricao'; }
+  if (url.charAt(0) === '#') return url;
+  // repassa as UTMs da visita pro checkout, pra saber de onde veio cada venda
+  var utm = (location.search.match(/[?&](utm_[a-z]+=[^&]*)/gi) || []).join('').replace(/^&/, '?');
+  if (utm && url.indexOf('?') < 0) return url + utm.replace(/^&/, '?');
+  if (utm) return url + utm.replace(/\?/g, '&');
+  return url;
+}
+var rotulos = { vendas: 'Quero me inscrever por R$ 97', lista: 'Quero entrar na lista de espera' };
+document.querySelectorAll('[data-cta]').forEach(function (a) {
+  a.href = destino();
+  if (a.id && rotulos[CONFIG.estado]) a.textContent = rotulos[CONFIG.estado];
+  if (CONFIG.estado !== 'vendas' && !a.id) a.textContent = 'Entrar na lista';
+  if (a.href.indexOf(location.host) < 0 && CONFIG.estado !== 'encerrado') { a.target = '_blank'; a.rel = 'noopener'; }
+  a.addEventListener('click', function () {
+    if (window.fbq) fbq('track', CONFIG.estado === 'lista' ? 'Lead' : 'InitiateCheckout');
+    if (window.gtag) gtag('event', CONFIG.estado === 'lista' ? 'generate_lead' : 'begin_checkout', { value: 97, currency: 'BRL' });
+  });
+});
+document.querySelectorAll('[data-evento=ebook]').forEach(function (a) {
+  a.addEventListener('click', function () {
+    if (window.fbq) fbq('trackCustom', 'BaixouEbook');
+    if (window.gtag) gtag('event', 'ebook_download');
+  });
+});
+
+/* ============ RASTREAMENTO ============ */
+if (CONFIG.metaPixelId) {
+  !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', CONFIG.metaPixelId); fbq('track', 'PageView'); fbq('track', 'ViewContent', { content_name: 'O Mapa do Projeto' });
+}
+if (CONFIG.ga4Id) {
+  var gs = document.createElement('script'); gs.async = true; gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + CONFIG.ga4Id; document.head.appendChild(gs);
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', CONFIG.ga4Id);
+}
+
+/* ============ CONTAGEM ============ */
+(function () {
+  var el = document.getElementById('contagem');
+  if (!el || isNaN(inicio) || agora > inicio) return;
+  function tic() {
+    var s = Math.max(0, Math.floor((inicio - Date.now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600);
+    el.textContent = 'A oficina começa em ' + d + (d === 1 ? ' dia' : ' dias') + ' e ' + h + (h === 1 ? ' hora' : ' horas');
+  }
+  el.hidden = false; tic(); setInterval(tic, 60000);
+})();
+
+/* ============ REVELAÇÃO AO ROLAR ============ */
+var revs = document.querySelectorAll('.rev');
+var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!window.IntersectionObserver || reduz) revs.forEach(function (e) { e.classList.add('vis'); });
+else {
+  var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('vis'); io.unobserve(x.target); } }); }, { threshold: .12 });
+  revs.forEach(function (e, k) { e.style.transitionDelay = (k % 3) * 90 + 'ms'; io.observe(e); });
+}
+
+/* ============ BARRA FIXA NO CELULAR ============ */
+(function () {
+  var fixa = document.getElementById('fixa'), alvos = [document.getElementById('ctaHero'), document.getElementById('ctaOferta'), document.getElementById('ctaFinal')], vis = {};
+  if (!fixa || !window.IntersectionObserver || CONFIG.estado === 'encerrado') return;
+  var obs = new IntersectionObserver(function (es) {
+    es.forEach(function (x) { vis[x.target.id] = x.isIntersecting; });
+    var algum = Object.keys(vis).some(function (k) { return vis[k]; });
+    fixa.classList.toggle('on', !algum);
+    fixa.setAttribute('aria-hidden', algum ? 'true' : 'false');
+  });
+  alvos.forEach(function (a) { if (a) obs.observe(a); });
+})();
+</script>
+</body>
+</html>

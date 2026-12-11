@@ -87,6 +87,80 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #debug{position:fixed;left:8px;bottom:8px;background:#000;color:#fff;font:12px/16px monospace;padding:4px 8px;border-radius:4px;z-index:9}
 
+
+/* ============ NOVOS BLOCOS: topo, faixa, workshop, ebook, transparencia, projetos ============ */
+.topo{padding:var(--e8) 0;color:#fff}
+.topo .wrap{max-width:none;padding:0 var(--e4)}
+.t-titulo{margin-top:0}
+.rot-linha{margin-top:var(--e4);font-size:18px;line-height:28px;font-weight:600}
+.rot{display:inline-block;min-width:11em;color:var(--destaque-vinho);font-weight:800;border-bottom:3px solid var(--destaque-vinho);transition:opacity .35s,transform .35s}
+.rot.sai{opacity:0;transform:translateY(8px)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--e2);margin-top:var(--e6)}
+.chip{display:inline-block;padding:var(--e2) var(--e4);border-radius:var(--pilula);background:#fff;color:var(--vinho);font-weight:700;font-size:13px;line-height:16px;box-shadow:0 8px 24px rgba(88,31,51,.25)}
+.chip:nth-child(odd){transform:rotate(-2deg)}
+.chip:nth-child(even){transform:rotate(2deg);background:var(--vinho);color:#fff}
+.chip.flut{animation:flut 4s ease-in-out infinite}
+.chip.flut:nth-child(2){animation-delay:-1.3s}
+.chip.flut:nth-child(3){animation-delay:-2.6s}
+@keyframes flut{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.turma{margin-top:var(--e6);font-weight:700;display:flex;align-items:center;gap:var(--e2)}
+.turma::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--destaque-vinho);animation:pulsa 1.6s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(235,166,195,.8)}100%{box-shadow:0 0 0 12px rgba(235,166,195,0)}}
+.cont[hidden],.data-t[hidden],.turma[hidden]{display:none}
+.cont{display:flex;gap:var(--e2);margin-top:var(--e6);align-items:stretch}
+.cont div{min-width:72px;padding:var(--e2) var(--e4);border:2px solid rgba(255,255,255,.7);border-radius:var(--md);text-align:center}
+.cont b{display:block;font-size:30px;line-height:36px;font-weight:800;font-variant-numeric:tabular-nums}
+.cont span{font-size:11px;line-height:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.data-t{margin-top:var(--e2);font-weight:600}
+.prova{margin-top:var(--e8);padding-top:var(--e4);border-top:1px solid rgba(255,255,255,.35);font-size:13px;line-height:20px;font-weight:500;color:var(--texto-suave-vinho)}
+.aviso-preco{margin-top:var(--e4);font-size:14px;line-height:22px;color:var(--texto-suave-vinho)}
+
+.faixa{padding:0;background:var(--vinho);color:#fff;overflow:hidden}
+.faixa .trilho{display:flex;width:max-content;animation:rola 32s linear infinite;padding:var(--e4) 0}
+.faixa span{font-size:14px;line-height:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding:0 var(--e6)}
+.faixa i{font-style:normal;color:var(--destaque-vinho)}
+@keyframes rola{to{transform:translateX(-50%)}}
+
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--e6)}
+.passo{position:relative;background:var(--fundo-suave);border-radius:var(--md);padding:var(--e6);padding-top:var(--e8)}
+.passo .n{position:absolute;top:calc(var(--e4) * -1);left:var(--e6);width:44px;height:44px;border-radius:50%;background:var(--rosa);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.passo p{margin-top:var(--e2)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--e4);margin-top:var(--e8);padding:var(--e6);border:1px solid var(--malva);border-radius:var(--md)}
+.info dt{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rosa)}
+.info dd{margin:var(--e1) 0 0;font-weight:600}
+
+.ebook{background:var(--fundo-suave)}
+.ebook .grade{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:var(--e8);align-items:center}
+.capa-livro{margin:0;transform:rotate(-4deg);transition:transform .4s}
+.capa-livro:hover{transform:rotate(0) scale(1.02)}
+.capa-livro img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 24px 50px rgba(88,31,51,.35)}
+.etapas{display:flex;flex-wrap:wrap;gap:var(--e2);margin-top:var(--e4)}
+.etapas span{font-size:12px;line-height:16px;font-weight:700;padding:6px 12px;border:1px solid var(--malva);border-radius:var(--pilula);background:#fff}
+
+.transp .quatro{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--e4);margin-top:var(--e8)}
+.aba{border:1px solid rgba(255,255,255,.35);border-radius:var(--md);padding:var(--e6)}
+.aba h3{color:var(--destaque-vinho)}
+.aba p{margin-top:var(--e2);color:var(--texto-suave-vinho);font-size:15px;line-height:24px}
+.nums{display:flex;flex-wrap:wrap;gap:var(--e8);margin-top:var(--e8)}
+.nums b{display:block;font-size:clamp(34px,5vw,48px);line-height:1.05;font-weight:800;color:var(--destaque-vinho)}
+.nums span{font-size:13px;line-height:20px;color:var(--texto-suave-vinho)}
+.fora{margin-top:var(--e8);padding:var(--e4) var(--e6);border-left:4px solid var(--destaque-vinho);background:rgba(255,255,255,.08);border-radius:0 var(--md) var(--md) 0;font-size:14px;line-height:24px;max-width:46em}
+
+.apoie{margin-top:var(--e12);padding:var(--e6) var(--e8);background:var(--fundo-suave);border-radius:var(--md);display:flex;flex-wrap:wrap;gap:var(--e4);align-items:center;justify-content:space-between}
+
+.rev{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.rev.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .faixa .trilho,.chip.flut,.turma::before{animation:none}
+  .rev{opacity:1;transform:none;transition:none}
+  .rot,.capa-livro{transition:none}
+}
+@media(max-width:800px){
+  .ebook .grade{grid-template-columns:1fr}
+  .capa-livro{max-width:200px}
+  .apoie{padding:var(--e6)}
+}
+
 @media(max-width:800px){
   .wrap{padding:0 var(--e4)}
   .duas,.hero .duas{grid-template-columns:1fr}
@@ -95,6 +169,133 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
 </head>
 <body>
 <div id="app">
+
+
+<!-- ================= NOVA HOME: topo, faixa, workshop, ebook, transparencia, projetos ================= -->
+<!-- TOPO: vai na coluna esquerda de uma faixa rosa. O formulário nativo do Wix fica na coluna direita. -->
+<section class="topo escuro" data-bloco="topo">
+  <div class="wrap">
+    <p class="rotulo">Workshop online · Romã Atômica</p>
+    <h1 class="display t-titulo">Seu projeto cultural pronto para o edital</h1>
+    <p class="rot-linha">No workshop, vamos trabalhar <span class="rot" id="rot">a leitura do edital</span></p>
+    <p class="lead">Estamos preparando o primeiro workshop da Romã pra quem já tem uma ideia de projeto e quer organizar a proposta pra inscrição. Em um encontro online de quatro horas, vamos trabalhar a leitura do edital, a escrita dos objetivos e a relação entre as atividades, o cronograma e o orçamento.</p>
+    <div class="chips" aria-label="Formato do workshop">
+      <span class="chip flut">Online</span>
+      <span class="chip flut">4 horas</span>
+      <span class="chip flut">Início às 12h</span>
+    </div>
+    <p class="turma" id="turma">Turma em formação</p>
+    <div class="cont" id="cont" hidden aria-label="Tempo até o workshop">
+      <div><b id="cd">0</b><span>dias</span></div>
+      <div><b id="ch">0</b><span>horas</span></div>
+      <div><b id="cm">0</b><span>min</span></div>
+    </div>
+    <p class="data-t" id="dataTexto" hidden></p>
+    <p class="aviso-preco">Valores e condições serão divulgados primeiro pra quem estiver na lista.</p>
+    <div class="acoes"><a class="btn btn-branco" href="#" data-rota="#formWorkshop">Quero entrar na lista</a></div>
+    <p class="prova">Desde 2020 · Ópera no Theatro Municipal de São Paulo · Antologia com cinco contos de autores de Francisco Morato</p>
+  </div>
+</section>
+
+<section class="faixa" data-bloco="faixa" aria-hidden="true">
+  <div class="trilho">
+    <span>Leitura do edital <i>•</i> Objetivos <i>•</i> Atividades <i>•</i> Cronograma <i>•</i> Orçamento <i>•</i> Leitura do edital <i>•</i> Objetivos <i>•</i> Atividades <i>•</i> Cronograma <i>•</i> Orçamento <i>•</i></span>
+    <span>Leitura do edital <i>•</i> Objetivos <i>•</i> Atividades <i>•</i> Cronograma <i>•</i> Orçamento <i>•</i> Leitura do edital <i>•</i> Objetivos <i>•</i> Atividades <i>•</i> Cronograma <i>•</i> Orçamento <i>•</i></span>
+  </div>
+</section>
+
+<section data-bloco="workshop">
+  <div class="wrap">
+    <div class="cabeca">
+      <p class="rotulo" style="color:var(--rosa)">Workshop</p>
+      <h2>O que vamos trabalhar no workshop</h2>
+      <p class="texto">Quatro frentes, em um encontro online de quatro horas, pra você sair com a proposta organizada.</p>
+    </div>
+    <div class="passos">
+      <article class="passo rev"><span class="n">1</span><h3>Leitura do edital</h3><p>Como ler o edital com calma e separar o que ele exige do que é opcional.</p></article>
+      <article class="passo rev"><span class="n">2</span><h3>Objetivos</h3><p>Como escrever o que o projeto quer alcançar de um jeito claro.</p></article>
+      <article class="passo rev"><span class="n">3</span><h3>Atividades e cronograma</h3><p>Como organizar o que será feito, em que ordem e em quanto tempo.</p></article>
+      <article class="passo rev"><span class="n">4</span><h3>Orçamento</h3><p>Como ligar cada gasto a uma atividade do projeto.</p></article>
+    </div>
+    <dl class="info">
+      <div><dt>Formato</dt><dd>Online</dd></div>
+      <div><dt>Duração</dt><dd>4 horas</dd></div>
+      <div><dt>Pra quem é</dt><dd>Quem já tem uma ideia de projeto</dd></div>
+      <div><dt>Valor</dt><dd>Divulgado primeiro pra quem estiver na lista</dd></div>
+    </dl>
+    <div class="acoes"><a class="btn btn-rosa" href="#" data-rota="#formWorkshop">Entrar na lista do workshop</a></div>
+  </div>
+</section>
+
+<!-- E-BOOK: texto e capa na coluna esquerda. O formulário nativo do Wix fica na coluna direita. -->
+<section class="ebook" data-bloco="ebook">
+  <div class="wrap">
+    <div class="grade">
+      <figure class="capa-livro"><img data-ebook-capa src="img/ebook-capa.jpg" alt="Capa do e-book Como escrever um projeto cultural para edital" loading="lazy"></figure>
+      <div>
+        <p class="rotulo" style="color:var(--rosa)">E-book gratuito · 19 páginas</p>
+        <h2>Como escrever um projeto cultural para edital?</h2>
+        <p class="texto">Um guia com exemplos, perguntas e fichas pra organizar sua ideia e montar o mapa do seu projeto. Ele traz O Mapa do Projeto, método criado por Amara Hartmann a partir do trabalho com artistas na Romã Atômica.</p>
+        <div class="etapas" aria-label="As nove etapas do guia">
+          <span>Apresentação</span><span>Justificativa</span><span>Sinopse</span><span>Ficha técnica</span><span>Público-alvo</span><span>Divulgação</span><span>Contrapartida</span><span>Concepção</span>
+        </div>
+        <p class="texto legenda">Deixe seus dados no formulário pra baixar o e-book e receber o link por e-mail.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="vinho transp escuro" data-bloco="transparencia">
+  <div class="wrap">
+    <p class="rotulo" style="color:var(--destaque-vinho)">Dados públicos · Portal da Transparência</p>
+    <h2>Dinheiro público na cultura</h2>
+    <p class="lead">Quanto dinheiro do governo federal foi para a cultura e pra onde foi, com dados oficiais do Portal da Transparência. Um portal aberto, com a identidade da Romã, pra quem produz, pesquisa ou quer entender o setor.</p>
+    <div class="nums">
+      <div><b>cerca de 21 mil</b><span>convênios do Ministério da Cultura e de entidades vinculadas</span></div>
+      <div><b>desde 2015</b><span>emendas parlamentares destinadas à cultura</span></div>
+    </div>
+    <div class="quatro">
+      <article class="aba rev"><h3>Convênios</h3><p>Acordos do Ministério da Cultura e de sete entidades vinculadas, como Funarte, Iphan e Ancine. Você vê quem recebeu, pra quê, a cidade, o valor pactuado e quanto já foi liberado.</p></article>
+      <article class="aba rev"><h3>Emendas</h3><p>Emendas de deputados e senadores destinadas à cultura, com o valor reservado e o valor efetivamente pago.</p></article>
+      <article class="aba rev"><h3>Por estado</h3><p>O total que cada estado recebeu.</p></article>
+      <article class="aba rev"><h3>Sobre os dados</h3><p>De onde vêm as informações e o que fica de fora.</p></article>
+    </div>
+    <p class="texto">Em todas as abas dá pra buscar, filtrar, ordenar e baixar a lista em planilha. Pra quem capta recursos, ajuda a ver quem já recebeu dinheiro público pra cultura e quais parlamentares costumam destinar emendas pra área. Ele complementa o SALIC, que mostra só o patrocínio privado pela Lei Rouanet.</p>
+    <p class="fora">O que não está no portal: os repasses da Lei Paulo Gustavo e da PNAB, porque a API do governo não libera esses dados.</p>
+    <div class="acoes"><a class="btn btn-branco" id="linkTransp" href="https://myllenafflavia.github.io/roma/transparencia.html" target="_blank" rel="noopener">Consultar o portal</a></div>
+  </div>
+</section>
+
+<section data-bloco="projetos">
+  <div class="wrap">
+    <div class="cabeca"><h2>Projetos da Romã</h2><p class="texto">O que a gente faz na prática, além de ensinar.</p></div>
+    <div class="cards">
+      <article class="card">
+        <div class="midia" data-img="noiva" data-alt="Imagem de A Noiva do Mar">Imagem do projeto</div>
+        <div class="corpo"><h3>A Noiva do Mar</h3>
+          <p>Uma ópera da compositora brasileira Lycia de Biase Bidart, baseada num conto de Xavier Marques. A montagem teve três apresentações na cúpula do Theatro Municipal de São Paulo.</p>
+          <a class="mais" href="#" data-rota="noiva">Conhecer a montagem</a></div>
+      </article>
+      <article class="card">
+        <div class="midia" data-img="contos" data-alt="Amara segurando o livro Contos Moratenses no lançamento">Imagem do projeto</div>
+        <div class="corpo"><h3>Contos Moratenses</h3>
+          <p>Como é Francisco Morato pra quem vive e escreve na cidade? A pergunta deu origem a um chamamento e a uma antologia com cinco contos de autores da região.</p>
+          <a class="mais" href="#" data-rota="contos">Conhecer o projeto</a></div>
+      </article>
+      <article class="card">
+        <div class="midia" data-img="lella" data-alt="Três atrizes de macacão de piloto sentadas em uma escada de tijolos, uma delas segura um capacete">Imagem do projeto</div>
+        <div class="corpo"><h3>Lella Ligeira</h3>
+          <p>Um espetáculo autoral sobre Lella Lombardi, piloto que pontuou na Fórmula 1. A proposta é levar sua trajetória a teatros e escolas em sessões gratuitas.</p>
+          <a class="mais" href="#" data-rota="lella">Conhecer o espetáculo</a></div>
+      </article>
+    </div>
+    <div class="acoes"><a class="btn btn-vinho" href="#" data-rota="projetos">Ver todos os projetos</a></div>
+    <div class="apoie">
+      <div><h3>Quer apoiar projetos como o Lella Ligeira?</h3><p class="legenda">Empresas e pessoas podem ajudar a levar o espetáculo a teatros e escolas.</p></div>
+      <a class="btn btn-linha" href="#" data-rota="lella">Saiba como apoiar</a>
+    </div>
+  </div>
+</section>
 
 <!-- ================= BLOCO A ================= -->
 <section class="hero escuro" data-bloco="a">
@@ -257,7 +458,7 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
 
 <script>
 /* ============ CONFIGURAÇÃO ============ */
-var BLOCO = 'a';      // troque para 'b' ou 'c' nos outros componentes
+var BLOCO = (location.search.match(/[?&]b=(\w+)/) || [])[1] || 'topo';   // blocos: topo, faixa, workshop, ebook, transparencia, projetos (e os antigos a, b, c)
 var DEBUG = true;     // mostra a altura medida; mude para false quando terminar
 
 var CONFIG = {
@@ -278,10 +479,17 @@ var CONFIG = {
     lella: 'img/lella.jpg',
     capaLia: '',
     capaContos: 'img/contos-lancamento.jpg',
-    capaJuquery: ''
+    capaJuquery: '',
+    ebookCapa: 'img/ebook-capa.jpg'   // capa do e-book (envie ebook-capa.jpg ao Wix e troque pelo link)
   },
   // Link do arquivo do checklist (PDF enviado ao Wix). Vazio = o botão de download fica oculto.
-  checklistUrl: ''
+  checklistUrl: '',
+  // Workshop: data e hora de início no formato 2027-01-30T12:00:00-03:00. Vazio = mostra 'Turma em formação'.
+  dataWorkshop: '',
+  // Texto da data exibido no topo, por exemplo 'Sábado, 30 de janeiro, às 12h'. Vazio = oculto.
+  dataTexto: '',
+  // Endereço do portal de transparência
+  urlTransparencia: 'https://myllenafflavia.github.io/roma/transparencia.html'
 };
 
 /* ============ INÍCIO ============ */
@@ -296,6 +504,41 @@ document.querySelectorAll('[data-img]').forEach(function (box) {
   img.addEventListener('load', reportarAltura);
   box.textContent = ''; box.appendChild(img); box.classList.add('tem');
 });
+
+
+/* ============ TOPO: palavra que alterna, contador, revelação ============ */
+var ec = document.querySelector('[data-ebook-capa]'); if (ec && CONFIG.imagens.ebookCapa) ec.src = CONFIG.imagens.ebookCapa;
+var lt = document.getElementById('linkTransp'); if (lt) lt.href = CONFIG.urlTransparencia;
+var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var rot = document.getElementById('rot');
+if (rot && !reduz) {
+  var palavras = ['a leitura do edital', 'os objetivos', 'as atividades', 'o cronograma', 'o orçamento'], i = 0;
+  setInterval(function () {
+    rot.classList.add('sai');
+    setTimeout(function () { i = (i + 1) % palavras.length; rot.textContent = palavras[i]; rot.classList.remove('sai'); }, 350);
+  }, 2400);
+}
+(function () {
+  var cont = document.getElementById('cont'); if (!cont) return;
+  var turma = document.getElementById('turma'), dt = document.getElementById('dataTexto');
+  if (CONFIG.dataTexto) { dt.textContent = CONFIG.dataTexto; dt.hidden = false; }
+  var alvo = CONFIG.dataWorkshop ? new Date(CONFIG.dataWorkshop).getTime() : NaN;
+  if (isNaN(alvo)) return;
+  function tic() {
+    var s = Math.max(0, Math.floor((alvo - Date.now()) / 1000));
+    document.getElementById('cd').textContent = Math.floor(s / 86400);
+    document.getElementById('ch').textContent = Math.floor(s % 86400 / 3600);
+    document.getElementById('cm').textContent = Math.floor(s % 3600 / 60);
+  }
+  turma.hidden = true; cont.hidden = false; tic(); setInterval(tic, 30000);
+})();
+var revs = document.querySelectorAll('.rev');
+if (revs.length) {
+  if (!window.IntersectionObserver || reduz) revs.forEach(function (e) { e.classList.add('vis'); });
+  else { var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('vis'); io.unobserve(x.target); } }); }, { threshold: .15 });
+    revs.forEach(function (e, k) { e.style.transitionDelay = (k % 4) * 90 + 'ms'; io.observe(e); }); }
+}
+if (location.search.indexOf('prev=1') > -1) document.body.style.background = {topo: '#b7336a', ebook: '#f6eef1'}[BLOCO] || '#fff';
 
 var baixar = document.getElementById('baixar');
 if (baixar) { if (CONFIG.checklistUrl) baixar.href = CONFIG.checklistUrl; else baixar.style.display = 'none'; }

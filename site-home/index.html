@@ -130,7 +130,7 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
 .info dd{margin:var(--e1) 0 0;font-weight:600}
 
 .ebook{background:var(--fundo-suave)}
-.ebook .grade{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:var(--e8);align-items:center}
+.ebook .grade{display:grid;grid-template-columns:minmax(130px,170px) 1fr;gap:var(--e8);align-items:center}
 .capa-livro{margin:0;transform:rotate(-4deg);transition:transform .4s}
 .capa-livro:hover{transform:rotate(0) scale(1.02)}
 .capa-livro img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 24px 50px rgba(88,31,51,.35)}
@@ -147,6 +147,30 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
 .fora{margin-top:var(--e8);padding:var(--e4) var(--e6);border-left:4px solid var(--destaque-vinho);background:rgba(255,255,255,.08);border-radius:0 var(--md) var(--md) 0;font-size:14px;line-height:24px;max-width:46em}
 
 .apoie{margin-top:var(--e12);padding:var(--e6) var(--e8);background:var(--fundo-suave);border-radius:var(--md);display:flex;flex-wrap:wrap;gap:var(--e4);align-items:center;justify-content:space-between}
+
+/* formulário embutido: só aparece na home completa (modo tudo). No Wix por blocos, use o formulário nativo. */
+.slot{display:none}
+body.tudo .slot{display:block;background:#fff;color:var(--vinho);border-radius:var(--md);padding:var(--e8);box-shadow:0 24px 60px rgba(88,31,51,.25)}
+.slot h2,.slot h3{font-size:24px;line-height:30px;margin-bottom:var(--e2)}
+.form-slot{display:flex;flex-direction:column;gap:var(--e4);margin-top:var(--e4)}
+.form-slot label{font-size:13px;line-height:18px;font-weight:700;display:flex;flex-direction:column;gap:var(--e1)}
+.form-slot input[type=text],.form-slot input[type=email],.form-slot input[type=tel]{padding:var(--e4) var(--e6);border:2px solid var(--malva);border-radius:var(--pilula);font:inherit;font-weight:500;color:var(--vinho);background:#fff}
+.form-slot label.aceite{flex-direction:row;gap:var(--e2);font-weight:500;font-size:12px;line-height:18px;align-items:flex-start}
+.form-slot label.aceite input{margin-top:3px;accent-color:var(--rosa)}
+.form-slot .btn{align-self:flex-start}
+body.tudo .topo{background:var(--rosa);padding:calc(var(--e12) + var(--e4)) 0}
+body.tudo .topo .wrap{max-width:1120px;padding:0 var(--e8);display:grid;grid-template-columns:1.1fr 1fr;gap:var(--e12);align-items:center}
+body.tudo .ebook .wrap{display:grid;grid-template-columns:1.7fr 1fr;gap:var(--e12);align-items:center}
+.quem .duas{grid-template-columns:1.1fr 1fr}
+.fotos-quem{position:relative;padding-bottom:var(--e12)}
+.fotos-quem .grande{aspect-ratio:4/3;border-radius:var(--md);overflow:hidden}
+.fotos-quem .grande img{object-position:30% 40%}
+.fotos-quem .pequena{position:absolute;right:var(--e4);bottom:0;width:42%;aspect-ratio:4/3;border:6px solid #fff;border-radius:var(--md);overflow:hidden;box-shadow:0 16px 40px rgba(88,31,51,.3)}
+@media(max-width:800px){
+  body.tudo .topo .wrap,body.tudo .ebook .wrap,.quem .duas{grid-template-columns:1fr}
+  body.tudo .topo .wrap{padding:0 var(--e4)}
+  body.tudo .slot{padding:var(--e6)}
+}
 
 .rev{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
 .rev.vis{opacity:1;transform:none}
@@ -175,6 +199,7 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
 <!-- TOPO: vai na coluna esquerda de uma faixa rosa. O formulário nativo do Wix fica na coluna direita. -->
 <section class="topo escuro" data-bloco="topo">
   <div class="wrap">
+    <div class="t-col">
     <p class="rotulo">Workshop online · Romã Atômica</p>
     <h1 class="display t-titulo">Seu projeto cultural pronto para o edital</h1>
     <p class="rot-linha">No workshop, vamos trabalhar <span class="rot" id="rot">a leitura do edital</span></p>
@@ -194,6 +219,20 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
     <p class="aviso-preco">Valores e condições serão divulgados primeiro pra quem estiver na lista.</p>
     <div class="acoes"><a class="btn btn-branco" href="#" data-rota="#formWorkshop">Quero entrar na lista</a></div>
     <p class="prova">Desde 2020 · Ópera no Theatro Municipal de São Paulo · Antologia com cinco contos de autores de Francisco Morato</p>
+    </div>
+    <div class="slot" id="formWorkshop">
+      <h2>Entre na lista do workshop</h2>
+      <p class="legenda">Você recebe a data, o valor e o link de inscrição antes de todo mundo.</p>
+      <form class="form-slot" data-origem="workshop" novalidate>
+        <label>Nome<input type="text" name="nome" autocomplete="name" required></label>
+        <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+        <label>Telefone<input type="tel" name="telefone" autocomplete="tel"></label>
+        <label class="aceite"><input type="checkbox" name="aceite" required> <span>Concordo em receber e-mails da Romã Atômica sobre o workshop e aceito a <a href="#" data-rota="/politica-de-privacidade">política de privacidade</a>.</span></label>
+        <button class="btn btn-rosa" type="submit">Quero entrar na lista</button>
+      </form>
+      <p class="erro" role="alert"></p>
+      <div class="ok" tabindex="-1" role="status"><p>Pronto! Você está na lista. A gente avisa por e-mail quando as inscrições abrirem.</p></div>
+    </div>
   </div>
 </section>
 
@@ -227,6 +266,21 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
   </div>
 </section>
 
+<section class="quem" data-bloco="quem">
+  <div class="wrap duas">
+    <div class="fotos-quem">
+      <div class="midia grande" data-img="fundadoras" data-alt="Amara Hartmann e Paloma Rodrigues, fundadoras da Romã Atômica, em pé numa sala de exposição">Foto das fundadoras</div>
+      <div class="midia pequena" data-img="lancamento" data-alt="Mesa com exemplares de Contos Moratenses no lançamento do livro">Foto do lançamento</div>
+    </div>
+    <div>
+      <p class="rotulo" style="color:var(--rosa)">Quem faz a Romã</p>
+      <h2>Uma produtora cultural criada em 2020</h2>
+      <p class="texto">A Romã Atômica produz espetáculos, livros e projetos audiovisuais. Amara Hartmann e Paloma Rodrigues fundaram a produtora e levam pra cada projeto o que aprendem na prática: da ópera no Theatro Municipal de São Paulo à antologia com autores de Francisco Morato.</p>
+      <p class="texto">Os materiais e o workshop nascem desse trabalho, pensados pra quem precisa colocar um projeto no papel e inscrevê-lo em um edital.</p>
+    </div>
+  </div>
+</section>
+
 <!-- E-BOOK: texto e capa na coluna esquerda. O formulário nativo do Wix fica na coluna direita. -->
 <section class="ebook" data-bloco="ebook">
   <div class="wrap">
@@ -241,6 +295,18 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
         </div>
         <p class="texto legenda">Deixe seus dados no formulário pra baixar o e-book e receber o link por e-mail.</p>
       </div>
+    </div>
+    <div class="slot" id="formEbook">
+      <h3>Baixe o e-book gratuito</h3>
+      <form class="form-slot" data-origem="ebook" novalidate>
+        <label>Nome<input type="text" name="nome" autocomplete="name" required></label>
+        <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+        <label class="aceite"><input type="checkbox" name="aceite" required> <span>Concordo em receber o e-book e e-mails da Romã Atômica e aceito a <a href="#" data-rota="/politica-de-privacidade">política de privacidade</a>.</span></label>
+        <button class="btn btn-rosa" type="submit">Baixar o e-book</button>
+      </form>
+      <p class="erro" role="alert"></p>
+      <div class="ok" tabindex="-1" role="status"><p>Pronto! Baixe agora ou use o link que enviamos pro seu e-mail.</p>
+        <a class="btn btn-rosa" id="baixarEbook" href="#" target="_blank" rel="noopener" style="margin-top:16px">Baixar o e-book</a></div>
     </div>
   </div>
 </section>
@@ -458,7 +524,7 @@ a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--v
 
 <script>
 /* ============ CONFIGURAÇÃO ============ */
-var BLOCO = (location.search.match(/[?&]b=(\w+)/) || [])[1] || 'topo';   // blocos: topo, faixa, workshop, ebook, transparencia, projetos (e os antigos a, b, c)
+var BLOCO = (location.search.match(/[?&]b=(\w+)/) || [])[1] || 'topo';   // blocos: topo, faixa, workshop, ebook, transparencia, projetos (e os antigos a, b, c). Use 'tudo' para a home inteira em um único HTML
 var DEBUG = true;     // mostra a altura medida; mude para false quando terminar
 
 var CONFIG = {
@@ -480,10 +546,13 @@ var CONFIG = {
     capaLia: '',
     capaContos: 'img/contos-lancamento.jpg',
     capaJuquery: '',
+    lancamento: 'img/contos-lancamento.jpg',
     ebookCapa: 'img/ebook-capa.jpg'   // capa do e-book (envie ebook-capa.jpg ao Wix e troque pelo link)
   },
   // Link do arquivo do checklist (PDF enviado ao Wix). Vazio = o botão de download fica oculto.
   checklistUrl: '',
+  // PDF do e-book (suba em Mídia do site e cole o link). Aparece depois do envio do formulário.
+  ebookUrl: 'ebook/Como-escrever-um-projeto-cultural-para-edital.pdf',
   // Workshop: data e hora de início no formato 2027-01-30T12:00:00-03:00. Vazio = mostra 'Turma em formação'.
   dataWorkshop: '',
   // Texto da data exibido no topo, por exemplo 'Sábado, 30 de janeiro, às 12h'. Vazio = oculto.
@@ -494,7 +563,9 @@ var CONFIG = {
 
 /* ============ INÍCIO ============ */
 var emWix = window.parent !== window;
-document.querySelectorAll('[data-bloco]').forEach(function (s) { if (s.dataset.bloco !== BLOCO) s.remove(); });
+var TUDO = ['topo', 'faixa', 'workshop', 'quem', 'ebook', 'transparencia', 'projetos'];
+if (BLOCO === 'tudo') document.body.classList.add('tudo');
+document.querySelectorAll('[data-bloco]').forEach(function (s) { if (BLOCO === 'tudo' ? TUDO.indexOf(s.dataset.bloco) < 0 : s.dataset.bloco !== BLOCO) s.remove(); });
 
 document.querySelectorAll('[data-img]').forEach(function (box) {
   var url = CONFIG.imagens[box.dataset.img];
@@ -538,6 +609,7 @@ if (revs.length) {
   else { var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('vis'); io.unobserve(x.target); } }); }, { threshold: .15 });
     revs.forEach(function (e, k) { e.style.transitionDelay = (k % 4) * 90 + 'ms'; io.observe(e); }); }
 }
+var be = document.getElementById('baixarEbook'); if (be) be.href = CONFIG.ebookUrl;
 if (location.search.indexOf('prev=1') > -1) document.body.style.background = {topo: '#b7336a', ebook: '#f6eef1'}[BLOCO] || '#fff';
 
 var baixar = document.getElementById('baixar');
@@ -570,10 +642,14 @@ document.querySelectorAll('form[data-origem]').forEach(function (form) {
   var erro = form.parentNode.querySelector('.erro');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var email = form.querySelector('input').value.trim();
+    var campo = function (n) { var el = form.querySelector('[name=' + n + ']'); return el ? el.value.trim() : ''; };
+    var email = campo('email') || (form.querySelector('input') || {}).value.trim();
+    var aceite = form.querySelector('[name=aceite]');
+    if (form.querySelector('[name=nome]') && !campo('nome')) { erro.textContent = 'Informe seu nome.'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erro.textContent = 'Confira o e-mail: parece que falta alguma parte.'; return; }
+    if (aceite && !aceite.checked) { erro.textContent = 'Marque a caixa de consentimento pra continuar.'; return; }
     erro.textContent = 'Enviando...';
-    if (emWix) parent.postMessage({ tipo: 'lead', email: email, origem: form.dataset.origem }, '*');
+    if (emWix) parent.postMessage({ tipo: 'lead', email: email, nome: campo('nome'), telefone: campo('telefone'), origem: form.dataset.origem }, '*');
     else erro.textContent = 'Pré-visualização: o cadastro só funciona dentro do site.';
   });
 });

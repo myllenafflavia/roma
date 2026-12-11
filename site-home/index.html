@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Romã Atômica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rosa:#b7336a; --malva:#a77f90; --vinho:#581f33; --ameixa:#72435b;
+  --fundo-suave:#f6eef1; --destaque-vinho:#eba6c3; --texto-suave-vinho:#e8d9df;
+  --e1:4px; --e2:8px; --e4:16px; --e6:24px; --e8:32px; --e12:48px;
+  --md:12px; --pilula:999px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:26px;color:var(--vinho);background:#fff;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,figure{margin:0}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--e8)}
+section{padding:calc(var(--e12) + var(--e4)) 0}
+.display{font-size:clamp(38px,6.5vw,64px);line-height:1.06;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.15;font-weight:700}
+h3{font-size:20px;line-height:26px;font-weight:600}
+.rotulo{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--e4)}
+.lead{font-size:18px;line-height:30px;margin-top:var(--e6);max-width:36em}
+.texto{margin-top:var(--e4);max-width:36em}
+.legenda{font-size:13px;line-height:20px;font-weight:500}
+.acoes{display:flex;flex-wrap:wrap;gap:var(--e4);margin-top:var(--e8)}
+.cabeca{margin-bottom:var(--e8)}
+.cabeca .texto{margin-top:var(--e2)}
+
+.btn{display:inline-block;padding:var(--e4) var(--e6);border:2px solid transparent;border-radius:var(--pilula);
+  font:700 12px/16px Montserrat,"Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;background:none;color:inherit}
+.btn-rosa{background:var(--rosa);color:#fff}
+.btn-vinho{background:var(--vinho);color:#fff}
+.btn-branco{background:#fff;color:var(--vinho)}
+.btn-linha{border-color:currentColor}
+.mais{display:inline-block;margin-top:var(--e4);font-weight:700;color:var(--rosa);text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--vinho);outline-offset:3px}
+.escuro a:focus-visible,.escuro .btn:focus-visible,.escuro input:focus-visible{outline-color:#fff}
+
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:var(--e12);align-items:center}
+.suave{background:var(--fundo-suave)}
+.card{background:#fff;border:1px solid var(--malva);border-radius:var(--md);overflow:hidden;display:flex;flex-direction:column}
+.card .corpo{padding:var(--e6);display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.card .corpo p{margin-top:var(--e2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--e6)}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--e6)}
+.tag{color:var(--rosa);margin-bottom:var(--e2)}
+
+/* imagens: o espaço reservado vira foto quando houver URL */
+.midia{aspect-ratio:4/3;background:var(--fundo-suave);color:var(--ameixa);font-size:13px;line-height:20px;font-weight:500;
+  display:flex;align-items:flex-end;padding:var(--e4);position:relative;overflow:hidden}
+.midia img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.midia.tem{padding:0}
+.midia.capa{aspect-ratio:3/4;border:1px solid var(--malva);border-radius:var(--md);overflow:hidden;margin-bottom:var(--e4)}
+
+/* foto das fundadoras no topo */
+.hero .duas{grid-template-columns:1fr 1.1fr}
+.foto-hero{margin:0}
+.foto-hero .midia{aspect-ratio:4/3;border-radius:var(--md);overflow:hidden;background:rgba(255,255,255,.15);color:#fff;
+  box-shadow:0 24px 60px rgba(88,31,51,.35)}
+.foto-hero .midia img{object-position:30% 40%}
+.foto-hero figcaption{margin-top:var(--e2);color:#fff}
+
+.livros{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--e8)}
+.livro p{margin-top:var(--e2)}
+
+.vinho{background:var(--vinho);color:#fff}
+.vinho .lead,.vinho .texto{color:var(--texto-suave-vinho)}
+.hero{background:var(--rosa);color:#fff}
+.workshop{background:var(--rosa);color:#fff}
+
+.form{display:flex;flex-wrap:wrap;gap:var(--e2);margin-top:var(--e6)}
+.form input{flex:1 1 240px;padding:var(--e4) var(--e6);border:2px solid var(--malva);border-radius:var(--pilula);font:inherit;color:var(--vinho);background:#fff}
+.workshop .form input{border-color:#fff}
+.form .btn{background:var(--rosa);color:#fff}
+.workshop .form .btn{background:var(--vinho)}
+.erro{margin-top:var(--e2);font-weight:600;min-height:26px}
+.ok{display:none}
+.ok.ativo{display:block}
+.ok p{font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#debug{position:fixed;left:8px;bottom:8px;background:#000;color:#fff;font:12px/16px monospace;padding:4px 8px;border-radius:4px;z-index:9}
+
+@media(max-width:800px){
+  .wrap{padding:0 var(--e4)}
+  .duas,.hero .duas{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ================= BLOCO A ================= -->
+<section class="hero escuro" data-bloco="a">
+  <div class="wrap duas">
+    <div>
+      <p class="rotulo">Romã Atômica · Produtora cultural</p>
+      <h1 class="display">Projetos que dão frutos</h1>
+      <p class="lead">Desde 2020, a Romã Atômica produz espetáculos, livros e projetos audiovisuais. Já levamos uma ópera ao Theatro Municipal de São Paulo e reunimos, num livro, histórias de quem escreve sobre Francisco Morato. Aqui, você pode conhecer esses trabalhos e encontrar materiais pra produzir o seu.</p>
+      <div class="acoes">
+        <a class="btn btn-branco" href="#" data-rota="projetos">Conhecer os projetos</a>
+        <a class="btn btn-linha" href="#" data-rota="produtores">Acessar materiais para produtores</a>
+      </div>
+    </div>
+    <figure class="foto-hero">
+      <div class="midia" data-img="fundadoras" data-alt="Amara e Paloma, fundadoras da Romã Atômica, em pé numa sala de exposição">Foto das fundadoras</div>
+      <figcaption class="legenda">Amara e Paloma, fundadoras da Romã Atômica</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="suave" data-bloco="a">
+  <div class="wrap duas">
+    <div>
+      <p class="rotulo" style="color:var(--rosa)">Material gratuito para produtores culturais</p>
+      <h2>Vai enviar seu projeto pra um edital?</h2>
+      <p class="texto">Criamos um checklist de uma página pra você fazer a última revisão. Antes de clicar em enviar, confira se preencheu todos os campos, anexou os documentos exigidos e salvou os arquivos no formato pedido pelo edital.</p>
+    </div>
+    <div class="card"><div class="corpo">
+      <form class="form" data-origem="checklist" novalidate style="margin-top:0;width:100%">
+        <label class="sr" for="emailChecklist">Seu e-mail</label>
+        <input id="emailChecklist" type="email" name="email" placeholder="Seu e-mail" autocomplete="email" required>
+        <button class="btn" type="submit">Receber o checklist gratuito</button>
+      </form>
+      <p class="erro" role="alert"></p>
+      <div class="ok" tabindex="-1" role="status">
+        <p>Seu checklist está pronto! Baixe agora ou acesse pelo link que enviamos pro seu e-mail.</p>
+        <a class="btn btn-rosa" id="baixar" href="#" target="_blank" rel="noopener" style="margin-top:16px">Baixar checklist</a>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section data-bloco="a">
+  <div class="wrap">
+    <div class="cabeca"><h2>Projetos da Romã</h2></div>
+    <div class="cards">
+      <article class="card">
+        <div class="midia" data-img="noiva" data-alt="Imagem de A Noiva do Mar">Imagem do projeto</div>
+        <div class="corpo">
+          <h3>A Noiva do Mar</h3>
+          <p>Uma ópera da compositora brasileira Lycia de Biase Bidart, baseada num conto de Xavier Marques. A montagem teve três apresentações na cúpula do Theatro Municipal de São Paulo.</p>
+          <a class="mais" href="#" data-rota="noiva">Conhecer a montagem</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="midia" data-img="contos" data-alt="Amara segurando o livro Contos Moratenses no lançamento">Imagem do projeto</div>
+        <div class="corpo">
+          <h3>Contos Moratenses</h3>
+          <p>Como é Francisco Morato pra quem vive e escreve na cidade? A pergunta deu origem a um chamamento e a uma antologia com cinco contos de autores da região.</p>
+          <a class="mais" href="#" data-rota="contos">Conhecer o projeto</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="midia" data-img="lella" data-alt="Três atrizes de macacão de piloto sentadas em uma escada de tijolos, uma delas segura um capacete">Imagem do projeto</div>
+        <div class="corpo">
+          <h3>Lella Ligeira</h3>
+          <p>Um espetáculo autoral sobre Lella Lombardi, piloto que pontuou na Fórmula 1. A proposta é levar sua trajetória a teatros e escolas em sessões gratuitas.</p>
+          <a class="mais" href="#" data-rota="lella">Conhecer o espetáculo</a>
+        </div>
+      </article>
+    </div>
+    <div class="acoes"><a class="btn btn-vinho" href="#" data-rota="projetos">Ver todos os projetos</a></div>
+  </div>
+</section>
+
+<!-- ================= BLOCO B ================= -->
+<section class="suave" data-bloco="b">
+  <div class="wrap">
+    <div class="cabeca">
+      <h2>Bastidores, guias e novidades</h2>
+      <p class="texto">No blog, a gente conta como nossos projetos foram feitos, compartilha materiais de produção cultural e divulga lançamentos, sessões e chamamentos.</p>
+    </div>
+    <div class="cards2">
+      <article class="card"><div class="corpo">
+        <p class="rotulo tag">Guia de produção</p>
+        <h3>Como revisar a inscrição de um projeto cultural</h3>
+        <p>O que conferir no formulário, no orçamento e nos anexos antes de enviar sua proposta.</p>
+        <a class="mais" href="#" data-rota="guia">Ler o guia</a>
+      </div></article>
+      <article class="card"><div class="corpo">
+        <p class="rotulo tag">Bastidores</p>
+        <h3>As primeiras leituras de <em>Lia Roxa e a Matinta Pereira</em></h3>
+        <p>Amara Hartmann conta como foram as primeiras leituras do livro, quando a história ainda estava em processo de criação.</p>
+        <a class="mais" href="#" data-rota="bastidor">Ler o bastidor</a>
+      </div></article>
+    </div>
+    <div class="acoes">
+      <a class="btn btn-vinho" href="#" data-rota="blog">Explorar o blog</a>
+      <a class="btn btn-linha" href="#" data-rota="novidades">Ver novidades</a>
+    </div>
+  </div>
+</section>
+
+<section data-bloco="b">
+  <div class="wrap">
+    <div class="cabeca">
+      <h2>Da estante da Romã</h2>
+      <p class="texto">Uma menina que pode virar coruja, cinco contos sobre Francisco Morato e uma publicação pra conhecer o acervo do Museu de Arte Osório Cesar.</p>
+    </div>
+    <div class="livros">
+      <article class="livro">
+        <div class="midia capa" data-img="capaLia" data-alt="Capa de Lia Roxa e a Matinta Pereira">Capa</div>
+        <h3>Lia Roxa e a Matinta Pereira</h3>
+        <p>Uma história infantil sobre Lia, uma menina que guarda o segredo de poder se transformar em coruja.</p>
+        <a class="mais" href="#" data-rota="livroLia">Conhecer o livro</a>
+      </article>
+      <article class="livro">
+        <div class="midia capa" data-img="capaContos" data-alt="Exemplares de Contos Moratenses sobre a mesa do lançamento">Capa</div>
+        <h3>Contos Moratenses</h3>
+        <p>Cinco histórias inspiradas em Francisco Morato, disponíveis em livro físico e e-book.</p>
+        <a class="mais" href="#" data-rota="livroContos">Ver edições</a>
+      </article>
+      <article class="livro">
+        <div class="midia capa" data-img="capaJuquery" data-alt="Capa de Juquery por novas lentes">Capa</div>
+        <h3>Juquery por novas lentes</h3>
+        <p>Uma publicação gratuita com imagens do acervo do Museu de Arte Osório Cesar.</p>
+        <a class="mais" href="#" data-rota="livroJuquery">Acessar a publicação</a>
+      </article>
+    </div>
+    <div class="acoes"><a class="btn btn-vinho" href="#" data-rota="livros">Ver catálogo de livros</a></div>
+  </div>
+</section>
+
+<!-- ================= BLOCO C ================= -->
+<section class="workshop escuro" data-bloco="c">
+  <div class="wrap">
+    <p class="rotulo">Formação para produtores culturais</p>
+    <h2>Como apresentar seu projeto em um edital</h2>
+    <p class="lead">Estamos preparando o primeiro workshop da Romã pra quem já tem uma ideia de projeto e quer organizar a proposta pra inscrição. Em um encontro online de quatro horas, vamos trabalhar a leitura do edital, a escrita dos objetivos e a relação entre as atividades, o cronograma e o orçamento.</p>
+    <p class="texto">Deixe seu e-mail pra receber a data e o link quando as inscrições abrirem.</p>
+    <form class="form" data-origem="workshop" novalidate>
+      <label class="sr" for="emailWorkshop">Seu e-mail</label>
+      <input id="emailWorkshop" type="email" name="email" placeholder="Seu e-mail" autocomplete="email" required>
+      <button class="btn" type="submit">Me avisem quando a turma abrir</button>
+    </form>
+    <p class="erro" role="alert"></p>
+    <div class="ok" tabindex="-1" role="status"><p>Seu e-mail entrou na lista. A gente te avisa quando as inscrições abrirem.</p></div>
+  </div>
+</section>
+
+<section class="vinho escuro" data-bloco="c">
+  <div class="wrap">
+    <h2>Em que etapa está seu projeto?</h2>
+    <p class="lead">Se você precisa colocar uma ideia no papel ou organizar a produção de um projeto aprovado, conte pra gente em que etapa está. A Romã trabalha com escrita de projetos, gestão de produção e mentoria.</p>
+    <div class="acoes"><a class="btn btn-branco" href="#" data-rota="contato">Conversar sobre meu projeto</a></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+var BLOCO = 'a';      // troque para 'b' ou 'c' nos outros componentes
+var DEBUG = true;     // mostra a altura medida; mude para false quando terminar
+
+var CONFIG = {
+  // Ajuste os caminhos conforme as páginas do seu site
+  rotas: {
+    produtores: '/para-produtores', projetos: '/projetos',
+    noiva: '/projetos/a-noiva-do-mar', contos: '/projetos/contos-moratenses', lella: '/projetos/lella-ligeira',
+    guia: '/blog', bastidor: '/blog', blog: '/blog', novidades: '/blog',
+    livros: '/livros', livroLia: '/livros', livroContos: '/livros', livroJuquery: '/livros',
+    contato: '/contato'
+  },
+  // Endereços das imagens. No Wix, envie cada foto da pasta img/ para a Mídia do site e cole aqui o link
+  // (https://static.wixstatic.com/media/NOME-DO-ARQUIVO.jpg). Vazio = espaço reservado.
+  imagens: {
+    fundadoras: 'img/fundadoras.jpg',
+    noiva: '',
+    contos: 'img/contos.jpg',
+    lella: 'img/lella.jpg',
+    capaLia: '',
+    capaContos: 'img/contos-lancamento.jpg',
+    capaJuquery: ''
+  },
+  // Link do arquivo do checklist (PDF enviado ao Wix). Vazio = o botão de download fica oculto.
+  checklistUrl: ''
+};
+
+/* ============ INÍCIO ============ */
+var emWix = window.parent !== window;
+document.querySelectorAll('[data-bloco]').forEach(function (s) { if (s.dataset.bloco !== BLOCO) s.remove(); });
+
+document.querySelectorAll('[data-img]').forEach(function (box) {
+  var url = CONFIG.imagens[box.dataset.img];
+  if (!url) return;
+  var img = document.createElement('img');
+  img.src = url; img.alt = box.dataset.alt || ''; img.loading = 'lazy';
+  img.addEventListener('load', reportarAltura);
+  box.textContent = ''; box.appendChild(img); box.classList.add('tem');
+});
+
+var baixar = document.getElementById('baixar');
+if (baixar) { if (CONFIG.checklistUrl) baixar.href = CONFIG.checklistUrl; else baixar.style.display = 'none'; }
+
+/* ============ NAVEGAÇÃO ============ */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest('[data-rota]');
+  if (!a) return;
+  e.preventDefault();
+  var rota = CONFIG.rotas[a.dataset.rota] || a.dataset.rota;
+  if (emWix) parent.postMessage({ tipo: 'ir', rota: rota }, '*');
+  else location.href = rota;
+});
+
+/* ============ ALTURA ============ */
+var app = document.getElementById('app'), ultima = 0, badge = null;
+if (DEBUG) { badge = document.createElement('div'); badge.id = 'debug'; document.body.appendChild(badge); }
+function reportarAltura() {
+  var h = Math.ceil(app.getBoundingClientRect().height);
+  if (badge) badge.textContent = 'Bloco ' + BLOCO.toUpperCase() + ' | altura ' + h + 'px | largura ' + window.innerWidth + 'px';
+  if (h && h !== ultima && emWix) { ultima = h; parent.postMessage({ tipo: 'altura', valor: h, bloco: BLOCO }, '*'); }
+}
+if (window.ResizeObserver) new ResizeObserver(reportarAltura).observe(app);
+window.addEventListener('load', reportarAltura);
+reportarAltura();
+
+/* ============ FORMULÁRIOS ============ */
+document.querySelectorAll('form[data-origem]').forEach(function (form) {
+  var erro = form.parentNode.querySelector('.erro');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = form.querySelector('input').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erro.textContent = 'Confira o e-mail: parece que falta alguma parte.'; return; }
+    erro.textContent = 'Enviando...';
+    if (emWix) parent.postMessage({ tipo: 'lead', email: email, origem: form.dataset.origem }, '*');
+    else erro.textContent = 'Pré-visualização: o cadastro só funciona dentro do site.';
+  });
+});
+window.addEventListener('message', function (e) {
+  var m = e.data || {};
+  if (m.tipo !== 'lead-ok' && m.tipo !== 'lead-erro') return;
+  var form = document.querySelector('form[data-origem="' + m.origem + '"]');
+  if (!form) return;
+  var erro = form.parentNode.querySelector('.erro'), ok = form.parentNode.querySelector('.ok');
+  if (m.tipo === 'lead-ok') {
+    form.style.display = 'none'; erro.textContent = '';
+    ok.classList.add('ativo'); ok.focus();
+  } else {
+    erro.textContent = 'Não conseguimos salvar agora. Tente de novo em alguns instantes.';
+  }
+  reportarAltura();
+});
+</script>
+</body>
+</html>

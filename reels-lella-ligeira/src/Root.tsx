@@ -4,6 +4,7 @@ import {Reels} from './Reels';
 import {Capa} from './Capa';
 import {Edicao, DURACAO_EDICAO} from './Edicao';
 import {Edicao2, DURACAO_EDICAO2} from './Edicao2';
+import {Edicao3, DURACAO_EDICAO3} from './Edicao3';
 import {FPS, TOTAL} from './roteiro';
 import {Card1, Card2, Card3, Card4, Card5, Card6} from './Carrossel';
 
@@ -29,6 +30,7 @@ export const Root: React.FC = () => (
     <Composition id="Reels" component={Reels} durationInFrames={TOTAL} fps={FPS} width={1080} height={1920} />
     {[Card1, Card2, Card3, Card4, Card5, Card6].map((C, i) => <Still key={i} id={`Natal${i + 1}`} component={C} width={1080} height={1350} />)}
     <Still id="Capa" component={Capa} width={1080} height={1920} />
+    <Composition id="Edicao3" component={Edicao3} durationInFrames={DURACAO_EDICAO3} fps={30} width={1080} height={1920} />
     <Composition id="Edicao2" component={Edicao2} durationInFrames={DURACAO_EDICAO2} fps={30} width={1080} height={1920} />
     <Composition id="Edicao" component={Edicao} durationInFrames={DURACAO_EDICAO} fps={30} width={1080} height={1920} />
   </>

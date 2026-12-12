@@ -1,0 +1,102 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Stories Quem somos</title>
+<style>
+@font-face{font-family:M;font-weight:400;src:url(fonts/Montserrat-Regular.ttf)}
+@font-face{font-family:M;font-weight:600;src:url(fonts/Montserrat-SemiBold.ttf)}
+@font-face{font-family:M;font-weight:700;src:url(fonts/Montserrat-Bold.ttf)}
+@font-face{font-family:M;font-weight:800;src:url(fonts/Montserrat-ExtraBold.ttf)}
+:root{--rosa:#b7336a;--vinho:#581f33;--dest:#eba6c3;--suave:#f6eef1;--txt:#e8d9df}
+*{box-sizing:border-box;margin:0}
+body{background:#222;font-family:M,sans-serif}
+.s{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--rosa);color:#fff;margin:0 auto}
+.foto{position:absolute;left:0;right:0;top:0;height:1060px;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(88,31,51,.35) 0,rgba(88,31,51,0) 22%,rgba(183,51,106,0) 60%,var(--rosa) 100%)}
+.txt{position:absolute;left:84px;right:84px}
+.logo{height:64px;filter:brightness(0) invert(1)}
+.rot{font-weight:800;font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:var(--dest)}
+h1{font-weight:800;font-size:96px;line-height:1.02;letter-spacing:-.02em}
+h2{font-weight:800;font-size:84px;line-height:1.04;letter-spacing:-.02em}
+mark{background:var(--dest);color:var(--vinho);padding:0 .14em;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+p.c{font-size:42px;line-height:1.38;font-weight:500;color:#fff}
+p.c b{font-weight:800}
+.sem{position:absolute;opacity:.12;width:760px;right:-200px;bottom:-60px}
+.pag{position:absolute;left:84px;top:150px;display:flex;gap:10px}
+.pag i{width:52px;height:6px;border-radius:3px;background:rgba(255,255,255,.35)}
+.pag i.on{background:#fff}
+/* story 2/3 */
+.ret{position:absolute;left:84px;top:230px;width:912px;height:820px;border-radius:48px;overflow:hidden;box-shadow:0 30px 70px rgba(88,31,51,.45);border:6px solid var(--dest)}
+.ret img{width:100%;height:100%;object-fit:cover}
+.lista{list-style:none;padding:0;display:grid;gap:26px}
+.lista li{display:flex;gap:24px;font-size:38px;line-height:1.3;font-weight:600}
+.lista li::before{content:"";flex:none;width:44px;height:44px;margin-top:2px;border-radius:50%;background:var(--dest) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23581f33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/32px no-repeat}
+.lista em{font-style:normal;font-weight:800;color:var(--dest)}
+/* story 4 */
+.proj{display:grid;gap:28px}
+.card{background:#fff;color:var(--vinho);border-radius:40px;padding:40px 44px;box-shadow:0 24px 60px rgba(88,31,51,.35);position:relative}
+.card .tag{display:inline-block;background:var(--vinho);color:#fff;font-size:24px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:8px 20px;border-radius:99px}
+.card h3{font-size:56px;line-height:1.08;font-weight:800;margin:16px 0 10px;color:var(--rosa);letter-spacing:-.015em}
+.card p{font-size:34px;line-height:1.32;font-weight:500}
+.chamada{display:flex;align-items:center;gap:20px;font-size:36px;font-weight:700;line-height:1.3}
+.chamada svg{flex:none;width:60px;height:60px;border-radius:50%;background:var(--dest);padding:14px;stroke:var(--vinho);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body>
+
+<!-- STORY 1 -->
+<div class="s" id="s1">
+  <div class="foto"><img src="img/fundadoras.jpg" style="object-position:6% 30%" alt="Paloma Rodrigues e Amara Hartmann"></div>
+  <div class="pag"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="txt" style="top:1010px">
+    <img class="logo" src="img/logo-rosa.svg" alt="Romã Atômica">
+    <h1 style="margin-top:34px">Prazer, somos a <mark>Romã Atômica</mark></h1>
+    <p class="c" style="margin-top:34px">Somos uma <b>produtora cultural de São Paulo</b>, fundada em 2020 por Paloma Rodrigues e Amara Hartmann.</p>
+    <p class="c" style="margin-top:22px;color:var(--txt)">Criamos e produzimos projetos que passam pelo teatro, pelo audiovisual, pela literatura e pela memória cultural.</p>
+  </div>
+</div>
+
+<!-- STORY 2 -->
+<div class="s" id="s2">
+  <div class="pag"><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="ret"><img src="img/paloma.jpg" style="object-position:50% 20%" alt="Paloma Rodrigues"></div>
+  <div class="txt" style="top:1110px">
+    <p class="rot">Cofundadora</p>
+    <h2 style="margin-top:10px"><mark>Paloma</mark> Rodrigues</h2>
+    <p class="c" style="margin-top:22px">Atriz, diretora, cantora e produtora cultural.</p>
+    <ul class="lista" style="margin-top:30px">
+      <li><span>Formada em Teatro pela Anhembi Morumbi</span></li>
+      <li><span>Atuou em <em>Bossa Nova Cabaret Bar</em>, no Centro Cultural FIESP</span></li>
+      <li><span>Integra a produção de <em>Peça Infantil</em>, com direção de Felipe Hirsch, no Teatro Cultura Artística</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- STORY 3 -->
+<div class="s" id="s3">
+  <div class="pag"><i></i><i></i><i class="on"></i><i></i></div>
+  <div class="ret"><img src="img/amara.jpg" style="object-position:50% 30%" alt="Amara Hartmann"></div>
+  <div class="txt" style="top:1110px">
+    <p class="rot">Cofundadora</p>
+    <h2 style="margin-top:10px"><mark>Amara</mark> Hartmann</h2>
+    <p class="c" style="margin-top:22px">Atriz, escritora e produtora cultural.</p>
+    <ul class="lista" style="margin-top:30px">
+      <li><span>Formada em Teatro</span></li>
+      <li><span>Interpretou a jovem Rosa em <em>Dona de Mim</em>, da TV Globo</span></li>
+      <li><span>Autora dos livros infantis <em>Maria e as Doze Flores</em> e <em>Os Labaxos e as Chuvas</em></span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- STORY 4 -->
+<div class="s" id="s4">
+  <div class="pag"><i></i><i></i><i></i><i class="on"></i></div>
+  <img class="sem" src="img/sementes-branco.png" alt="">
+  <div class="txt" style="top:250px">
+    <p class="rot">Portfólio</p>
+    <h2 style="margin-top:10px">O que a gente <mark>já produziu</mark></h2>
+    <div class="proj" style="margin-top:50px">
+      <div class="card"><span class="tag">Museu · websérie</span><h3>Juquery por Novas Lentes</h3><p>Digitalização de 500 obras do Museu de Arte Osório Cesar, com oficinas e uma websérie.</p></div>
+      <div class="card"><span class="tag">Documentário</span><h3>Uma das Marias</h3><p>Curta documental sobre Maria Hartmann, que trabalhou como enfermeira no Hospital Psiquiátrico do Juquery.</p></div>
+      <div class="card"><span class="tag">Ópera</span><h3>A Noiva do Mar</h3><p>Ópera que integra o portfólio da Romã.</p></div>
+    </div>
+    <div class="chamada" style="margin-top:46px"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Quer conhecer outros trabalhos? Vai no destaque “Projetos”.</span></div>
+  </div>
+</div>
+</body></html>

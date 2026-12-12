@@ -46,14 +46,16 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 
 /* HERO: a foto das fundadoras abre a página e se dissolve no rosa, com a chamada e o botão ainda na primeira tela */
 .hero{background:var(--rosa);color:#fff;overflow:hidden}
-.foto{position:relative;aspect-ratio:2000/1414;overflow:hidden;background:var(--vinho)}
-.foto img.f{width:100%;height:100%;object-fit:cover;object-position:35% 30%;transform:scale(1.04);animation:zoom 14s ease-out forwards}
+.foto{position:relative;aspect-ratio:1/.84;overflow:hidden;background:var(--vinho)}
+.foto img.f{width:100%;height:100%;object-fit:cover;object-position:7% 30%;transform:scale(1.04);animation:zoom 14s ease-out forwards}
 @keyframes zoom{to{transform:scale(1)}}
 .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(88,31,51,.55) 0,rgba(88,31,51,0) 32%,rgba(183,51,106,0) 52%,var(--rosa) 100%)}
-.foto .logo{position:absolute;left:20px;top:16px;height:34px;width:auto;z-index:2;filter:brightness(0) invert(1)}
-.conteudo{position:relative;z-index:2;margin-top:-62px;padding:0 20px 40px}
+.foto .logo{position:absolute;right:16px;top:14px;height:30px;width:auto;z-index:2;filter:brightness(0) invert(1)}
+.conteudo{position:relative;z-index:2;margin-top:-70px;padding:0 20px 40px}
 .conteudo .rotulo{color:var(--dest)}
 .info{display:none}
+.ponto{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dest);margin-right:8px;vertical-align:middle;animation:pulsa 1.6s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(235,166,195,.9)}100%{box-shadow:0 0 0 10px rgba(235,166,195,0)}}
 .micro{margin-top:var(--e4);font-size:13px;line-height:20px;font-weight:500;color:var(--txt-suave);text-align:center}
 .conteudo .btn{margin-top:var(--e6)}
 
@@ -73,6 +75,9 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 .persona q{display:block;font-size:18px;line-height:26px;font-weight:700;quotes:"“" "”"}
 .persona .sol{margin-top:var(--e2);color:var(--ameixa);font-size:15px;line-height:24px}
 .persona .sol b{color:var(--rosa)}
+.dores{list-style:none;padding:0;margin:var(--e6) 0 0;display:grid;gap:12px}
+.dores li{position:relative;padding:var(--e4) var(--e4) var(--e4) 52px;background:var(--suave);border-radius:var(--md);font-weight:600;font-size:16px;line-height:24px}
+.dores li::before{content:"×";position:absolute;left:var(--e4);top:12px;width:26px;height:26px;border-radius:50%;background:var(--vinho);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
 .nota{margin-top:var(--e6);font-weight:700;font-size:17px;line-height:26px}
 
 /* virada */
@@ -100,6 +105,29 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 .provas{list-style:none;padding:0;margin:var(--e6) 0 0;display:grid;gap:var(--e4)}
 .provas li{padding-left:var(--e6);position:relative;font-weight:600}
 .provas li::before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;background:var(--rosa)}
+
+
+/* projetos feitos e bios */
+.feitos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:var(--e6)}
+.feito{border:1px solid var(--malva);border-radius:var(--md);overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.feito img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.feito h3{padding:12px 12px 0;font-size:16px;line-height:21px}
+.feito p{padding:4px 12px 14px;font-size:13px;line-height:19px;color:var(--ameixa)}
+.feito.texto-f{background:var(--vinho);color:#fff;justify-content:center;border-color:var(--vinho)}
+.feito.texto-f h3{padding-top:16px;color:var(--dest)}
+.feito.texto-f p{color:var(--txt-suave)}
+.bios{display:grid;gap:var(--e6);margin-top:var(--e6)}
+.bio{background:#fff;border-radius:var(--md);padding:var(--e6);border:1px solid var(--malva)}
+.bio img{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:4px solid var(--rosa);margin-bottom:var(--e4)}
+.bio .cargo{font-size:12px;line-height:16px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rosa);margin:4px 0 var(--e2)}
+.bio p{font-size:15px;line-height:24px}
+.vagas{margin-top:var(--e4)}
+.vagas .trilho{height:12px;border-radius:var(--pil);background:var(--suave);overflow:hidden;border:1px solid var(--malva)}
+.vagas .trilho i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rosa),var(--vinho));border-radius:var(--pil);transition:width 1.2s}
+.vagas p{margin-top:var(--e2);font-weight:800;font-size:14px;text-align:center;color:var(--rosa)}
+.vagas.ultimas p{animation:piscar 1.4s infinite}
+@media(prefers-reduced-motion:reduce){.vagas.ultimas p{animation:none}.vagas .trilho i{transition:none}}
+@keyframes piscar{50%{opacity:.55}}
 
 /* oferta */
 .oferta{background:var(--rosa);color:#fff}
@@ -132,7 +160,7 @@ details p{margin-top:var(--e2);font-size:15px;line-height:24px}
 .ebook .btn{margin-top:var(--e4);display:inline-block;width:auto;padding:14px 22px;font-size:13px}
 
 /* final: a foto volta ao fundo */
-.final{color:#fff;text-align:center;background:linear-gradient(rgba(88,31,51,.86),rgba(88,31,51,.93)),url(img/fundadoras.jpg) 35% center/cover;padding:calc(var(--e12) + var(--e6)) 0}
+.final{color:#fff;text-align:center;background:linear-gradient(rgba(88,31,51,.86),rgba(88,31,51,.93)),url(img/fundadoras.jpg) 28% center/cover;padding:calc(var(--e12) + var(--e6)) 0}
 .final p{margin-top:var(--e4);color:var(--txt-suave)}
 .final .btn{margin-top:var(--e6)}
 footer{background:#3f1424;color:var(--txt-suave);padding:var(--e6) 0;font-size:13px;line-height:20px;text-align:center}
@@ -150,7 +178,7 @@ footer img{height:32px;margin:0 auto var(--e2);filter:brightness(0) invert(1)}
 body.encerrado [data-cta],body.encerrado .fixa,body.encerrado .contagem,body.encerrado .micro{display:none}
 .msg-enc{display:none;margin-top:var(--e6);font-weight:700}
 body.encerrado .msg-enc{display:block}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rev{opacity:1;transform:none;transition:none}.foto img.f{animation:none;transform:none}.btn,.fixa{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rev{opacity:1;transform:none;transition:none}.foto img.f{animation:none;transform:none}.ponto,.barra .ponto{animation:none}.btn,.fixa{transition:none}}
 
 /* ===== tela maior: tablet e computador ===== */
 @media(min-width:900px){
@@ -179,7 +207,8 @@ body.encerrado .msg-enc{display:block}
   .nove{grid-template-columns:repeat(9,1fr)}
   .nove li{font-size:12px;padding:14px 6px}
   .prog{max-width:760px}
-  .quem-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .feitos{grid-template-columns:repeat(4,1fr)}
+  .bios{grid-template-columns:1fr 1fr}
   .caixa{padding:var(--e8);max-width:640px}
   .ebook .wrap{grid-template-columns:200px 1fr;gap:var(--e8)}
   .conteudo-wide{max-width:42em}
@@ -189,7 +218,7 @@ body.encerrado .msg-enc{display:block}
 </head>
 <body>
 
-<div class="barra">Sáb, <b>30 de janeiro</b> · 9h às 13h · Online, ao vivo · Vagas limitadas</div>
+<div class="barra"><span class="ponto"></span>Sáb, <b>30/01</b> · 9h às 13h · Online · <b id="cdBarra">vagas limitadas</b></div>
 
 <main>
 
@@ -206,10 +235,10 @@ body.encerrado .msg-enc{display:block}
       <div class="conteudo">
         <p class="rotulo">Oficina ao vivo · Turma piloto</p>
         <h1>Tem uma ideia de projeto cultural e trava na hora de preencher o edital?</h1>
-        <p class="lead">Em 4 horas ao vivo, você entende como funciona uma inscrição em edital e dá os primeiros passos com o seu projeto.</p>
+        <p class="lead">Oficina ao vivo de 4 horas pra entender o edital e dar os primeiros passos.</p>
         <ul class="info" aria-label="Resumo da oficina"><li>Sábado, 30 de janeiro</li><li>9h às 13h (Brasília)</li><li>Online, pelo Google Meet</li></ul>
         <a class="btn btn-branco" id="ctaHero" href="#inscricao" data-cta>Quero me inscrever por R$ 97</a>
-        <p class="micro">Você finaliza na página de pagamento. Turma piloto com vagas limitadas.</p>
+        <p class="micro"><span class="ponto"></span>Turma piloto com vagas limitadas · você finaliza na página de pagamento</p>
       </div>
     </div>
   </div>
@@ -219,12 +248,28 @@ body.encerrado .msg-enc{display:block}
 <div class="prova">
   <div class="wrap">
     <ul>
-      <li><b>Desde 2020</b><span>produzindo espetáculos, livros e projetos audiovisuais</span></li>
+      <li><b>+ de R$ 1 milhão</b><span>captados em projetos culturais</span></li>
+      <li><b>+ de 6 anos</b><span>de experiência produzindo e escrevendo projetos</span></li>
       <li><b>Theatro Municipal de SP</b><span>onde levamos a ópera A Noiva do Mar</span></li>
-      <li><b>5 contos de Francisco Morato</b><span>reunidos na antologia Contos Moratenses</span></li>
     </ul>
   </div>
 </div>
+
+<!-- ============ DOR ============ -->
+<section>
+  <div class="wrap">
+    <p class="rotulo" style="color:var(--rosa)">Você conhece essa sensação?</p>
+    <h2>A ideia está na sua cabeça. O formulário não deixa ela sair.</h2>
+    <ul class="dores">
+      <li class="rev">Você abre o formulário do edital e não sabe o que escrever em “justificativa”.</li>
+      <li class="rev">Lê “contrapartida” e “plano de divulgação” e sente que é outro idioma.</li>
+      <li class="rev">Passa semanas no projeto, e o prazo chega antes de ele ficar pronto.</li>
+      <li class="rev">Tem uma ideia que importa, mas não consegue explicá-la no papel.</li>
+      <li class="rev">O projeto fica parado, enquanto a vontade de realizar só aumenta.</li>
+    </ul>
+    <p class="nota">Esse travamento é mais comum do que parece, e tem saída.</p>
+  </div>
+</section>
 
 <!-- ============ 3. PERSONAS: "isso sou eu" ============ -->
 <section class="suave">
@@ -253,7 +298,7 @@ body.encerrado .msg-enc{display:block}
 <section class="virada">
   <div class="wrap">
     <h2>O que trava quase nunca é a sua ideia. É o caminho até o formulário.</h2>
-    <p>Edital tem regras, documentos, campos e prazo. Sem um método, tudo isso parece um idioma à parte. A oficina leva pra sala o <em>Mapa do Projeto</em>, método criado por Amara Hartmann a partir do trabalho da Romã com artistas na escrita de propostas.</p>
+    <p>Edital tem regras, documentos, campos e prazo. Sem um método, tudo isso parece um idioma à parte. Há mais de 6 anos a Romã Atômica escreve e capta projetos culturais, e já captou <em>mais de R$ 1 milhão</em>. A oficina leva pra sala o método que a Amara criou nesse trabalho: <em>O Mapa do Projeto</em>.</p>
   </div>
 </section>
 
@@ -288,23 +333,41 @@ body.encerrado .msg-enc{display:block}
   </div>
 </section>
 
-<!-- ============ 7. QUEM ESTÁ POR TRÁS ============ -->
+<!-- ============ 7. PROJETOS FEITOS ============ -->
 <section>
-  <div class="wrap quem-grid">
-    <div>
-      <p class="rotulo" style="color:var(--rosa)">Quem está por trás</p>
-      <h2>Uma produtora cultural que escreve e realiza projetos</h2>
-      <p class="texto">A Romã Atômica, criada em 2020 por Amara Hartmann e Paloma Rodrigues, produz espetáculos, livros e projetos audiovisuais. O Mapa do Projeto nasceu do trabalho da Amara acompanhando artistas de diferentes áreas na escrita de propostas.</p>
-      <!-- CONFIRMAR: quem conduz a oficina e quem apoia (o plano deixa em aberto) -->
-      <ul class="provas">
-        <li>A ópera <em>A Noiva do Mar</em>, com três apresentações na cúpula do Theatro Municipal de São Paulo</li>
-        <li><em>Contos Moratenses</em>, antologia com cinco contos de autores de Francisco Morato</li>
-        <li><em>Lella Ligeira</em>, espetáculo autoral sobre a piloto Lella Lombardi</li>
-      </ul>
+  <div class="wrap">
+    <p class="rotulo" style="color:var(--rosa)">Quem já fez</p>
+    <h2>Projetos que a gente tirou do papel</h2>
+    <p class="texto">Cada um deles começou como uma ideia e passou por um edital, uma proposta ou uma chamada antes de chegar ao público.</p>
+    <div class="feitos">
+      <article class="feito rev"><img src="img/lella.jpg" alt="Elenco de Lella Ligeira com macacões de piloto sentado numa escada de tijolos" loading="lazy"><h3>Lella Ligeira</h3><p>Espetáculo autoral sobre a piloto Lella Lombardi.</p></article>
+      <article class="feito rev"><img src="img/contos.jpg" alt="Amara segurando o livro Contos Moratenses no lançamento" loading="lazy"><h3>Contos Moratenses</h3><p>Chamamento e antologia com cinco contos de autores de Francisco Morato.</p></article>
+      <article class="feito texto-f rev"><h3>A Noiva do Mar</h3><p>Ópera com três apresentações na cúpula do Theatro Municipal de São Paulo.</p></article>
+      <article class="feito texto-f rev"><h3>Juquery por novas lentes</h3><p>Publicação gratuita com imagens do acervo do Museu de Arte Osório Cesar.</p></article>
     </div>
-    <div class="fotos2">
-      <img src="img/lella.jpg" alt="Elenco de Lella Ligeira com macacões de piloto sentado numa escada de tijolos" loading="lazy">
-      <img src="img/contos.jpg" alt="Amara segurando o livro Contos Moratenses no lançamento" loading="lazy">
+  </div>
+</section>
+
+<!-- ============ 8. QUEM ESTÁ POR TRÁS ============ -->
+<section class="suave">
+  <div class="wrap">
+    <p class="rotulo" style="color:var(--rosa)">Quem está por trás</p>
+    <h2>As fundadoras da Romã Atômica</h2>
+    <!-- CONFIRMAR: quem conduz a oficina e quem apoia (o plano deixa em aberto) -->
+    <div class="bios">
+      <article class="bio rev">
+        <img src="img/amara.jpg" alt="Retrato de Amara Hartmann" loading="lazy">
+        <h3>Amara Hartmann</h3>
+        <p class="cargo">Atriz, escritora e produtora cultural</p>
+        <p>Formada em Teatro, interpretou a versão jovem de Rosa, personagem de Suely Franco, na novela Dona de Mim, da TV Globo. É autora de livros infantis como <em>Maria e as Doze Flores</em> e <em>Os Labaxos e as Chuvas</em>, além de atuar na criação e produção de projetos culturais. Criou O Mapa do Projeto, o método da oficina.</p>
+      </article>
+      <article class="bio rev">
+        <img src="img/paloma.jpg" alt="Retrato de Paloma Rodrigues" loading="lazy">
+        <h3>Paloma Rodrigues</h3>
+        <p class="cargo">Produtora cultural</p>
+        <!-- RASCUNHO: não achei bio pública da Paloma. Confirme ou substitua pelo texto oficial dela. -->
+        <p>Cofundadora da Romã Atômica, atua na produção e na captação de recursos dos projetos da produtora, entre eles o espetáculo <em>Lella Ligeira</em>.</p>
+      </article>
     </div>
   </div>
 </section>
@@ -328,7 +391,8 @@ body.encerrado .msg-enc{display:block}
         <li>Método O Mapa do Projeto, criado por Amara Hartmann</li>
         <li>Confirmação da vaga e orientações por e-mail depois do pagamento</li>
       </ul>
-      <a class="btn btn-rosa" id="ctaOferta" href="#" data-cta>Quero me inscrever por R$ 97</a>
+      <div class="vagas" id="vagas" hidden><div class="trilho"><i id="vagasBarra"></i></div><p id="vagasTxt"></p></div>
+      <a class="btn btn-rosa" id="ctaOferta" href="#" data-cta style="margin-top:16px">Quero me inscrever por R$ 97</a>
       <p class="contagem" id="contagem" hidden></p>
       <p class="msg-enc">As inscrições desta turma foram encerradas. Fique de olho nas próximas turmas da Romã.</p>
       <p class="aviso">Turma piloto com vagas limitadas. A inscrição é feita na página de pagamento.</p>
@@ -403,6 +467,9 @@ var CONFIG = {
   listaUrl: '',
   // Início da oficina. Depois dessa data a página passa sozinha para 'encerrado'.
   dataOficina: '2027-01-30T09:00:00-03:00',
+  // Medidor de vagas (aparece só se 'vagasRestantes' for um número). Atualize conforme as vendas: deixe null se não quiser mostrar.
+  vagasTotal: 40,
+  vagasRestantes: null,
   // Rastreamento (deixe vazio se não usar)
   metaPixelId: '',   // ex.: '123456789012345'
   ga4Id: ''          // ex.: 'G-XXXXXXXXXX'
@@ -452,6 +519,17 @@ if (CONFIG.ga4Id) {
   gtag('js', new Date()); gtag('config', CONFIG.ga4Id);
 }
 
+/* ============ MEDIDOR DE VAGAS ============ */
+(function () {
+  var box = document.getElementById('vagas');
+  if (!box || typeof CONFIG.vagasRestantes !== 'number' || CONFIG.estado === 'encerrado') return;
+  var total = CONFIG.vagasTotal, rest = Math.max(0, CONFIG.vagasRestantes);
+  box.hidden = false;
+  document.getElementById('vagasTxt').textContent = rest === 0 ? 'Vagas esgotadas' : (rest <= 10 ? 'Últimas ' : 'Restam ') + rest + (rest === 1 ? ' vaga' : ' vagas') + ' de ' + total;
+  if (rest <= 10) box.classList.add('ultimas');
+  setTimeout(function () { document.getElementById('vagasBarra').style.width = Math.round((total - rest) / total * 100) + '%'; }, 300);
+})();
+
 /* ============ CONTAGEM ============ */
 (function () {
   var el = document.getElementById('contagem');
@@ -461,6 +539,9 @@ if (CONFIG.ga4Id) {
     el.textContent = 'A oficina começa em ' + d + (d === 1 ? ' dia' : ' dias') + ' e ' + h + (h === 1 ? ' hora' : ' horas');
   }
   el.hidden = false; tic(); setInterval(tic, 60000);
+  var cb = document.getElementById('cdBarra');
+  function ticb() { var s = Math.max(0, Math.floor((inicio - Date.now()) / 1000)); cb.textContent = 'faltam ' + Math.floor(s / 86400) + 'd ' + Math.floor(s % 86400 / 3600) + 'h'; }
+  if (cb) { ticb(); setInterval(ticb, 60000); }
 })();
 
 /* ============ REVELAÇÃO AO ROLAR ============ */

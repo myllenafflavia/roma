@@ -129,6 +129,23 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 @media(prefers-reduced-motion:reduce){.vagas.ultimas p{animation:none}.vagas .trilho i{transition:none}}
 @keyframes piscar{50%{opacity:.55}}
 
+.de{margin-top:var(--e4);font-weight:700;color:var(--ameixa);font-size:15px}
+.de s{color:var(--ameixa);text-decoration-thickness:2px}
+.caixa .preco .eco{font-size:12px;line-height:17px;font-weight:800;color:#fff;background:var(--vinho);padding:6px 10px;border-radius:var(--md)}
+.micro s{opacity:.8}
+.fixa b s{font-size:13px;font-weight:600;color:var(--ameixa);margin-right:4px}
+.bonus{display:flex;gap:var(--e4);align-items:center;margin-top:var(--e4);padding:var(--e4);border:2px dashed var(--rosa);border-radius:var(--md);background:var(--suave)}
+.bonus img{width:76px;border-radius:4px;box-shadow:0 10px 22px rgba(88,31,51,.35);transform:rotate(-4deg);flex:none}
+.bonus .selo{display:inline-block;background:var(--rosa);color:#fff;font-size:11px;line-height:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:var(--pil)}
+.bonus h4{margin:6px 0 2px;font-size:15px;line-height:20px}
+.bonus p{font-size:13px;line-height:19px;color:var(--ameixa)}
+.galeria{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:var(--e8)}
+.galeria figure{margin:0}
+.galeria img{width:100%;border-radius:var(--md);object-fit:cover}
+.galeria .g1{grid-column:1/-1}
+.galeria .g1 img{aspect-ratio:3/2}
+.galeria .g2 img,.galeria .g3 img{aspect-ratio:1/1}
+.galeria figcaption{margin-top:6px;font-size:12px;line-height:17px;color:var(--ameixa)}
 /* oferta */
 .oferta{background:var(--rosa);color:#fff}
 .caixa{background:#fff;color:var(--vinho);border-radius:var(--md);padding:var(--e6);box-shadow:0 30px 70px rgba(88,31,51,.4);margin-top:var(--e6)}
@@ -209,6 +226,10 @@ body.encerrado .msg-enc{display:block}
   .prog{max-width:760px}
   .feitos{grid-template-columns:repeat(4,1fr)}
   .bios{grid-template-columns:1fr 1fr}
+  .galeria{grid-template-columns:2fr 1fr 1fr}
+  .galeria .g1{grid-column:auto}
+  .galeria .g1 img{aspect-ratio:4/3}
+  .galeria .g2 img,.galeria .g3 img{aspect-ratio:3/4}
   .caixa{padding:var(--e8);max-width:640px}
   .ebook .wrap{grid-template-columns:200px 1fr;gap:var(--e8)}
   .conteudo-wide{max-width:42em}
@@ -238,7 +259,7 @@ body.encerrado .msg-enc{display:block}
         <p class="lead">Oficina ao vivo de 4 horas pra entender o edital e dar os primeiros passos.</p>
         <ul class="info" aria-label="Resumo da oficina"><li>Sábado, 30 de janeiro</li><li>9h às 13h (Brasília)</li><li>Online, pelo Google Meet</li></ul>
         <a class="btn btn-branco" id="ctaHero" href="#inscricao" data-cta>Quero me inscrever por R$ 97</a>
-        <p class="micro"><span class="ponto"></span>Turma piloto com vagas limitadas · você finaliza na página de pagamento</p>
+        <p class="micro"><span class="ponto"></span>De <s>R$ 299</s> por <b>R$ 97</b> na turma piloto · vagas limitadas</p>
       </div>
     </div>
   </div>
@@ -345,6 +366,13 @@ body.encerrado .msg-enc{display:block}
       <article class="feito texto-f rev"><h3>A Noiva do Mar</h3><p>Ópera com três apresentações na cúpula do Theatro Municipal de São Paulo.</p></article>
       <article class="feito texto-f rev"><h3>Juquery por novas lentes</h3><p>Publicação gratuita com imagens do acervo do Museu de Arte Osório Cesar.</p></article>
     </div>
+    <h3 style="margin-top:40px">Nos lançamentos e nos bastidores</h3>
+    <!-- CONFIRMAR AS LEGENDAS DAS FOTOS COM A EQUIPE -->
+    <div class="galeria">
+      <figure class="g1 rev"><img src="img/lancamento-grupo.jpg" alt="Paloma e Amara com exemplares de O Blues Macabrúzio na Livraria Cabeceira" loading="lazy"><figcaption>Paloma e Amara no lançamento de O Blues Macabrúzio, na Livraria Cabeceira.</figcaption></figure>
+      <figure class="g2 rev"><img src="img/lancamento-publico.jpg" alt="Lançamento de livro na Livraria Cabeceira com o público sentado" loading="lazy"><figcaption>Lançamento na Livraria Cabeceira.</figcaption></figure>
+      <figure class="g3 rev"><img src="img/amara-autografos.jpg" alt="Amara Hartmann autografando o livro Lia Roxa e a Matinta Pereira" loading="lazy"><figcaption>Amara autografando Lia Roxa e a Matinta Pereira.</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -364,9 +392,8 @@ body.encerrado .msg-enc{display:block}
       <article class="bio rev">
         <img src="img/paloma.jpg" alt="Retrato de Paloma Rodrigues" loading="lazy">
         <h3>Paloma Rodrigues</h3>
-        <p class="cargo">Produtora cultural</p>
-        <!-- RASCUNHO: não achei bio pública da Paloma. Confirme ou substitua pelo texto oficial dela. -->
-        <p>Cofundadora da Romã Atômica, atua na produção e na captação de recursos dos projetos da produtora, entre eles o espetáculo <em>Lella Ligeira</em>.</p>
+        <p class="cargo">Atriz, diretora, cantora e produtora cultural</p>
+        <p>Cofundadora da Romã Atômica, que atua no mercado desde 2020. Iniciou seus estudos em 2009 e, em 2016, se formou em bacharelado e licenciatura em Teatro pela Anhembi Morumbi. Como atriz, integrou o elenco de <em>Bossa Nova Cabaret Bar</em>, do Grupo Circo Grafitti, em cartaz no Centro Cultural FIESP, e integra a equipe de produção de <em>Peça Infantil – A Vida e as Opiniões do Cavalheiro Roobertchay</em>, em cartaz no Teatro Cultura Artística, com direção de Felipe Hirsch.</p>
       </article>
     </div>
   </div>
@@ -384,11 +411,14 @@ body.encerrado .msg-enc{display:block}
     <div class="caixa">
       <p class="rotulo" style="color:var(--rosa);margin:0">O Mapa do Projeto</p>
       <h3>Oficina de projetos culturais para editais</h3>
-      <div class="preco"><b>R$ 97</b><span>inscrição individual</span></div>
+      <p class="de">De <s>R$ 299</s> por</p>
+      <div class="preco"><b>R$ 97</b><span class="eco">Economize R$ 202<br>na turma piloto</span></div>
+      <div class="bonus"><img src="img/ebook-capa.jpg" alt="Capa do e-book Como escrever um projeto cultural para edital" loading="lazy"><div><span class="selo">Bônus incluído</span><h4>E-book “Como escrever um projeto cultural para edital?”</h4><p>19 páginas com perguntas, exemplos e fichas pra montar o mapa do seu projeto.</p></div></div>
       <ul class="itens">
         <li>Oficina ao vivo de 4 horas pelo Google Meet</li>
         <li>Sábado, 30 de janeiro de 2027, das 9h às 13h, horário de Brasília</li>
         <li>Método O Mapa do Projeto, criado por Amara Hartmann</li>
+        <li>Bônus: e-book com o método O Mapa do Projeto</li>
         <li>Confirmação da vaga e orientações por e-mail depois do pagamento</li>
       </ul>
       <div class="vagas" id="vagas" hidden><div class="trilho"><i id="vagasBarra"></i></div><p id="vagasTxt"></p></div>
@@ -411,23 +441,12 @@ body.encerrado .msg-enc{display:block}
     <div>
       <details><summary>Preciso já ter um projeto pronto?</summary><p>Não. A oficina é pra quem tem uma ideia ou já realiza projetos e ainda se perde nas regras, nos documentos e nos formulários dos editais. Você vem com a ideia e sai com os primeiros passos.</p></details>
       <details><summary>Como será a oficina?</summary><p>Ao vivo, pelo Google Meet, em 4 horas, no sábado, 30 de janeiro de 2027, das 9h às 13h, horário de Brasília.</p></details>
-      <details><summary>Quanto custa e como me inscrevo?</summary><p>A inscrição custa R$ 97. Você clica em "Quero me inscrever" e finaliza na página de pagamento.</p></details>
+      <details><summary>Quanto custa e como me inscrevo?</summary><p>De R$ 299 por R$ 97 na turma piloto. Você clica em "Quero me inscrever" e finaliza na página de pagamento.</p></details>
+      <details><summary>Como recebo o e-book bônus?</summary><p>O e-book é um bônus da inscrição. Você recebe o acesso depois da confirmação do pagamento.</p></details>
       <details><summary>Como recebo o link da aula?</summary><p>Depois da confirmação do pagamento, você recebe a confirmação da vaga e os próximos passos por e-mail. Na véspera, enviamos o link, o horário e as orientações pra aula.</p></details>
       <details><summary>A oficina garante que meu projeto seja aprovado?</summary><p>Não. A aprovação depende da avaliação de cada edital. A oficina te ajuda a entender o que a chamada pede e a organizar o seu projeto.</p></details>
       <details><summary>Por que é uma turma piloto?</summary><p>É a primeira turma da oficina. Queremos entender as dúvidas e as necessidades de quem participa pra orientar as próximas formações da Romã em produção cultural.</p></details>
       <details><summary>Quem organiza a oficina?</summary><p>A Romã Atômica, produtora cultural criada em 2020. Qualquer dúvida, escreva pra <a href="mailto:romaatomica@gmail.com">romaatomica@gmail.com</a>.</p></details>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 10. E-BOOK ============ -->
-<section class="ebook suave">
-  <div class="wrap">
-    <img src="img/ebook-capa.jpg" alt="Capa do e-book Como escrever um projeto cultural para edital" loading="lazy">
-    <div>
-      <h3>Quer conhecer o método antes de decidir?</h3>
-      <p class="legenda" style="margin-top:8px">Baixe o e-book gratuito <em>Como escrever um projeto cultural para edital?</em>, com 19 páginas de perguntas, exemplos e fichas.</p>
-      <a class="btn btn-linha" href="ebook/Como-escrever-um-projeto-cultural-para-edital.pdf" download data-evento="ebook">Baixar o e-book</a>
     </div>
   </div>
 </section>
@@ -452,7 +471,7 @@ body.encerrado .msg-enc{display:block}
 </footer>
 
 <div class="fixa" id="fixa" aria-hidden="true">
-  <div><b>R$ 97</b><span>Sáb, 30/01 · 9h às 13h</span></div>
+  <div><b><s>R$ 299</s> R$ 97</b><span>Sáb, 30/01 · 9h às 13h</span></div>
   <a class="btn btn-rosa" href="#" data-cta tabindex="-1">Quero me inscrever</a>
 </div>
 

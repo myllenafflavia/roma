@@ -197,6 +197,42 @@ body.encerrado [data-cta],body.encerrado .fixa,body.encerrado .contagem,body.enc
 body.encerrado .msg-enc{display:block}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rev{opacity:1;transform:none;transition:none}.foto img.f{animation:none;transform:none}.ponto,.barra .ponto{animation:none}.btn,.fixa{transition:none}}
 
+
+/* ===== versão visual: ícones, cartões e listas curtas ===== */
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cards{list-style:none;padding:0;margin:var(--e6) 0 0;display:grid;gap:12px}
+.cards li{display:flex;gap:14px;align-items:center;padding:14px 16px;background:var(--suave);border-radius:var(--md);border:1px solid #ecd9e1}
+.cards .bola{width:44px;height:44px;border-radius:50%;background:var(--vinho);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.cards b{display:block;font-size:16px;line-height:21px;font-weight:800}
+.cards span{display:block;font-size:14px;line-height:20px;color:var(--ameixa);font-weight:500}
+.cards.rosa .bola{background:var(--rosa)}
+.antesdepois{display:grid;gap:14px;margin-top:var(--e6)}
+.ad{border-radius:var(--md);padding:20px}
+.ad h3{font-size:12px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin-bottom:12px}
+.ad ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ad li{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;line-height:20px}
+.ad li .ic{width:20px;height:20px;padding:3px;border-radius:50%;stroke-width:3}
+.ad.antes{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.ad.antes .ic{background:rgba(255,255,255,.18);color:#fff}
+.ad.depois{background:#fff;color:var(--vinho)}
+.ad.depois h3{color:var(--rosa)}
+.ad.depois .ic{background:var(--rosa);color:#fff}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:var(--e6);text-align:center}
+.passos div{background:var(--suave);border-radius:var(--md);padding:14px 6px;font-size:12px;line-height:16px;font-weight:700}
+.passos .ic{display:block;margin:0 auto 6px;color:var(--rosa);width:26px;height:26px}
+.saidas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:var(--e6)}
+.saidas div{background:#fff;border:1px solid var(--malva);border-radius:var(--md);padding:16px 12px;text-align:center;font-size:14px;line-height:19px;font-weight:700}
+.saidas .ic{display:block;margin:0 auto 8px;color:var(--rosa);width:28px;height:28px}
+.saidas-t{margin-top:var(--e8);font-size:12px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--rosa)}
+.prog h3{font-size:17px}
+.bio ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.bio li{display:flex;gap:10px;font-size:15px;line-height:22px;font-weight:500}
+.bio li .ic{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--rosa);color:#fff;stroke-width:3;margin-top:1px}
+.persona .sol{display:flex;gap:8px}
+.persona .sol .ic{width:18px;height:18px;color:var(--rosa);stroke-width:3;margin-top:3px}
+.rotulo.lg{margin-top:var(--e8)}
+@media(min-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.antesdepois{grid-template-columns:1fr 1fr;max-width:820px}.saidas{grid-template-columns:repeat(4,1fr)}.passos{max-width:560px}}
+
 /* ===== tela maior: tablet e computador ===== */
 @media(min-width:900px){
   body{padding-bottom:0}
@@ -238,6 +274,19 @@ body.encerrado .msg-enc{display:block}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V15h8v-1.5A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+<symbol id="i-steps" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
 
 <div class="barra"><span class="ponto"></span>Sáb, <b>30/01</b> · 9h às 13h · Online · <b id="cdBarra">vagas limitadas</b></div>
 
@@ -281,14 +330,14 @@ body.encerrado .msg-enc{display:block}
   <div class="wrap">
     <p class="rotulo" style="color:var(--rosa)">Você conhece essa sensação?</p>
     <h2>A ideia está na sua cabeça. O formulário não deixa ela sair.</h2>
-    <ul class="dores">
-      <li class="rev">Você abre o formulário do edital e não sabe o que escrever em “justificativa”.</li>
-      <li class="rev">Lê “contrapartida” e “plano de divulgação” e sente que é outro idioma.</li>
-      <li class="rev">Passa semanas no projeto, e o prazo chega antes de ele ficar pronto.</li>
-      <li class="rev">Tem uma ideia que importa, mas não consegue explicá-la no papel.</li>
-      <li class="rev">O projeto fica parado, enquanto a vontade de realizar só aumenta.</li>
+    <ul class="cards">
+      <li class="rev"><span class="bola"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><div><b>Não sabe o que escrever</b><span>na “justificativa”</span></div></li>
+      <li class="rev"><span class="bola"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg></span><div><b>Termos que parecem outro idioma</b><span>contrapartida, plano de divulgação</span></div></li>
+      <li class="rev"><span class="bola"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><div><b>O prazo chega antes</b><span>e o projeto não fica pronto</span></div></li>
+      <li class="rev"><span class="bola"><svg class="ic" aria-hidden="true"><use href="#i-idea"/></svg></span><div><b>Ideia que importa, difícil de explicar</b><span>no papel</span></div></li>
+      <li class="rev"><span class="bola"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></span><div><b>Projeto parado</b><span>enquanto a vontade de realizar só cresce</span></div></li>
     </ul>
-    <p class="nota">Esse travamento é mais comum do que parece, e tem saída.</p>
+    <p class="nota">Esse travamento é comum, e tem saída.</p>
   </div>
 </section>
 
@@ -297,21 +346,20 @@ body.encerrado .msg-enc{display:block}
   <div class="wrap">
     <div class="cabeca">
       <p class="rotulo" style="color:var(--rosa)">Pra quem é</p>
-      <h2>Se isso já aconteceu com você, essa oficina é pra você</h2>
-      <p class="texto">Pra artistas e produtores culturais que têm uma ideia ou já realizam projetos, mas ainda se perdem nas regras, nos documentos e nos formulários dos editais.</p>
+      <h2>Qual dessas frases é a sua?</h2>
     </div>
     <div class="personas">
       <article class="persona rev"><span class="num">1</span>
         <q>Nunca me inscrevi num edital e não sei por onde começar.</q>
-        <p class="sol"><b>Na oficina:</b> você entende como funciona uma inscrição, passo a passo.</p></article>
+        <p class="sol"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Na oficina:</b> você vê uma inscrição, passo a passo.</span></p></article>
       <article class="persona rev"><span class="num">2</span>
         <q>Abri o formulário, travei e deixei pra lá.</q>
-        <p class="sol"><b>Na oficina:</b> você organiza o projeto antes de abrir o formulário e divide a inscrição em etapas menores.</p></article>
+        <p class="sol"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Na oficina:</b> você organiza o projeto antes e divide a inscrição em etapas.</span></p></article>
       <article class="persona rev"><span class="num">3</span>
-        <q>Já tentei me inscrever e ainda não entendo bem o que a chamada pede.</q>
-        <p class="sol"><b>Na oficina:</b> você aprende a ler a chamada e a conectar o seu projeto ao que ela pede.</p></article>
+        <q>Já tentei me inscrever e ainda não entendo o que a chamada pede.</q>
+        <p class="sol"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Na oficina:</b> você aprende a ler a chamada e conectar o projeto a ela.</span></p></article>
     </div>
-    <p class="nota">Se você se reconheceu em alguma delas, essa turma foi pensada pra você.</p>
+    <p class="nota">Se você se reconheceu, essa turma é pra você.</p>
   </div>
 </section>
 
@@ -319,7 +367,13 @@ body.encerrado .msg-enc{display:block}
 <section class="virada">
   <div class="wrap">
     <h2>O que trava quase nunca é a sua ideia. É o caminho até o formulário.</h2>
-    <p>Edital tem regras, documentos, campos e prazo. Sem um método, tudo isso parece um idioma à parte. Há mais de 6 anos a Romã Atômica escreve e capta projetos culturais, e já captou <em>mais de R$ 1 milhão</em>. A oficina leva pra sala o método que a Amara criou nesse trabalho: <em>O Mapa do Projeto</em>.</p>
+    <p>Há mais de 6 anos a Romã Atômica escreve e capta projetos culturais: <em>mais de R$ 1 milhão</em>. A oficina leva pra sala o método que a Amara criou nesse trabalho.</p>
+    <div class="antesdepois">
+      <div class="ad antes"><h3>Sem método</h3><ul>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Regras que parecem soltas</li><li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Formulário em branco</li><li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Prazo apertando</li></ul></div>
+      <div class="ad depois"><h3>Com O Mapa do Projeto</h3><ul>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Projeto em 9 partes</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Uma parte de cada vez</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Inscrição com mais clareza</span></li></ul></div>
+    </div>
   </div>
 </section>
 
@@ -328,7 +382,7 @@ body.encerrado .msg-enc{display:block}
   <div class="wrap">
     <p class="rotulo" style="color:var(--rosa)">O método</p>
     <h2>Seu projeto organizado em 9 partes, uma de cada vez</h2>
-    <p class="texto">O Mapa do Projeto começa com perguntas, passa por cada parte do projeto e termina num mapa visual. É a referência da oficina, e está no e-book <em>Como escrever um projeto cultural para edital?</em></p>
+    <div class="passos"><div><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg>Perguntas</div><div><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>9 partes</div><div><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>Mapa visual</div></div>
     <ol class="nove">
       <li class="rev"><i>1</i>Apresentação</li><li class="rev"><i>2</i>Justificativa</li><li class="rev"><i>3</i>Sinopse</li>
       <li class="rev"><i>4</i>Ficha técnica</li><li class="rev"><i>5</i>Público-alvo</li><li class="rev"><i>6</i>Plano de divulgação</li>
@@ -342,15 +396,22 @@ body.encerrado .msg-enc{display:block}
   <div class="wrap">
     <p class="rotulo" style="color:var(--rosa)">As 4 horas</p>
     <h2>O que acontece na oficina</h2>
-    <!-- CONFIRMAR COM A PRODUÇÃO: títulos e descrições dos blocos (o plano ainda não define a programação) -->
+    <!-- CONFIRMAR COM A PRODUÇÃO: títulos dos blocos (o plano ainda não define a programação) -->
     <ol class="prog" style="margin-top:32px">
-      <li class="rev"><span class="qd">Abertura</span><h3>Boas-vindas e como vai funcionar</h3><p>Apresentação da oficina e do método O Mapa do Projeto.</p></li>
-      <li class="rev"><span class="qd">Bloco 1</span><h3>Ler o edital sem se perder</h3><p>O que a chamada pede e como separar o que é exigência do que é opcional.</p></li>
-      <li class="rev"><span class="qd">Bloco 2</span><h3>Objetivos e apresentação do projeto</h3><p>Como explicar o que você propõe de um jeito claro pra quem vai avaliar.</p></li>
+      <li class="rev"><span class="qd">Abertura</span><h3>Como vai funcionar</h3></li>
+      <li class="rev"><span class="qd">Bloco 1</span><h3>Ler o edital sem se perder</h3></li>
+      <li class="rev"><span class="qd">Bloco 2</span><h3>Objetivos e apresentação do projeto</h3></li>
       <li class="pausa rev">Intervalo</li>
-      <li class="rev"><span class="qd">Bloco 3</span><h3>Atividades, cronograma e orçamento</h3><p>Como ligar o que você vai fazer, em quanto tempo e com quais custos.</p></li>
-      <li class="rev"><span class="qd">Encerramento</span><h3>Próximos passos</h3><p>Como seguir com a inscrição do seu projeto depois da oficina.</p></li>
+      <li class="rev"><span class="qd">Bloco 3</span><h3>Atividades, cronograma e orçamento</h3></li>
+      <li class="rev"><span class="qd">Encerramento</span><h3>Próximos passos</h3></li>
     </ol>
+    <p class="saidas-t">Você sai com</p>
+    <div class="saidas">
+      <div class="rev"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>Entende o que a chamada pede</div>
+      <div class="rev"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Projeto organizado em partes</div>
+      <div class="rev"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>Seu mapa do projeto</div>
+      <div class="rev"><svg class="ic" aria-hidden="true"><use href="#i-steps"/></svg>Próximos passos claros</div>
+    </div>
   </div>
 </section>
 
@@ -359,12 +420,11 @@ body.encerrado .msg-enc{display:block}
   <div class="wrap">
     <p class="rotulo" style="color:var(--rosa)">Quem já fez</p>
     <h2>Projetos que a gente tirou do papel</h2>
-    <p class="texto">Cada um deles começou como uma ideia e passou por um edital, uma proposta ou uma chamada antes de chegar ao público.</p>
-    <div class="feitos">
-      <article class="feito rev"><img src="img/lella.jpg" alt="Elenco de Lella Ligeira com macacões de piloto sentado numa escada de tijolos" loading="lazy"><h3>Lella Ligeira</h3><p>Espetáculo autoral sobre a piloto Lella Lombardi.</p></article>
-      <article class="feito rev"><img src="img/contos.jpg" alt="Amara segurando o livro Contos Moratenses no lançamento" loading="lazy"><h3>Contos Moratenses</h3><p>Chamamento e antologia com cinco contos de autores de Francisco Morato.</p></article>
-      <article class="feito texto-f rev"><h3>A Noiva do Mar</h3><p>Ópera com três apresentações na cúpula do Theatro Municipal de São Paulo.</p></article>
-      <article class="feito texto-f rev"><h3>Juquery por novas lentes</h3><p>Publicação gratuita com imagens do acervo do Museu de Arte Osório Cesar.</p></article>
+        <div class="feitos">
+      <article class="feito rev"><img src="img/lella.jpg" alt="Elenco de Lella Ligeira com macacões de piloto sentado numa escada de tijolos" loading="lazy"><h3>Lella Ligeira</h3><p>Espetáculo autoral</p></article>
+      <article class="feito rev"><img src="img/contos.jpg" alt="Amara segurando o livro Contos Moratenses no lançamento" loading="lazy"><h3>Contos Moratenses</h3><p>Antologia com 5 contos</p></article>
+      <article class="feito texto-f rev"><h3>A Noiva do Mar</h3><p>Ópera no Theatro Municipal de SP</p></article>
+      <article class="feito texto-f rev"><h3>Juquery por novas lentes</h3><p>Publicação gratuita</p></article>
     </div>
     <h3 style="margin-top:40px">Nos lançamentos e nos bastidores</h3>
     <!-- CONFIRMAR AS LEGENDAS DAS FOTOS COM A EQUIPE -->
@@ -387,13 +447,23 @@ body.encerrado .msg-enc{display:block}
         <img src="img/amara.jpg" alt="Retrato de Amara Hartmann" loading="lazy">
         <h3>Amara Hartmann</h3>
         <p class="cargo">Atriz, escritora e produtora cultural</p>
-        <p>Formada em Teatro, interpretou a versão jovem de Rosa, personagem de Suely Franco, na novela Dona de Mim, da TV Globo. É autora de livros infantis como <em>Maria e as Doze Flores</em> e <em>Os Labaxos e as Chuvas</em>, além de atuar na criação e produção de projetos culturais. Criou O Mapa do Projeto, o método da oficina.</p>
+        <ul>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Formada em Teatro</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Foi a jovem Rosa em <em>Dona de Mim</em>, da TV Globo</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Autora de <em>Maria e as Doze Flores</em> e <em>Os Labaxos e as Chuvas</em></span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Criou <em>O Mapa do Projeto</em>, o método da oficina</span></li>
+        </ul>
       </article>
       <article class="bio rev">
         <img src="img/paloma.jpg" alt="Retrato de Paloma Rodrigues" loading="lazy">
         <h3>Paloma Rodrigues</h3>
         <p class="cargo">Atriz, diretora, cantora e produtora cultural</p>
-        <p>Cofundadora da Romã Atômica, que atua no mercado desde 2020. Iniciou seus estudos em 2009 e, em 2016, se formou em bacharelado e licenciatura em Teatro pela Anhembi Morumbi. Como atriz, integrou o elenco de <em>Bossa Nova Cabaret Bar</em>, do Grupo Circo Grafitti, em cartaz no Centro Cultural FIESP, e integra a equipe de produção de <em>Peça Infantil – A Vida e as Opiniões do Cavalheiro Roobertchay</em>, em cartaz no Teatro Cultura Artística, com direção de Felipe Hirsch.</p>
+        <ul>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Cofundadora da Romã Atômica, no mercado desde 2020</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Bacharel e licenciada em Teatro pela Anhembi Morumbi (2016)</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Atriz em <em>Bossa Nova Cabaret Bar</em>, do Grupo Circo Grafitti, no Centro Cultural FIESP</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Produção de <em>A Vida e as Opiniões do Cavalheiro Roobertchay</em>, no Teatro Cultura Artística, com direção de Felipe Hirsch</span></li>
+        </ul>
       </article>
     </div>
   </div>
@@ -407,7 +477,7 @@ body.encerrado .msg-enc{display:block}
   <div class="wrap">
     <p class="rotulo" style="color:var(--dest)">Turma piloto</p>
     <h2>Garanta sua vaga na primeira turma de O Mapa do Projeto</h2>
-    <p class="lead">Uma manhã de sábado pra sair do travamento e dar os primeiros passos com o seu projeto.</p>
+    <p class="lead">Uma manhã de sábado pra sair do travamento.</p>
     <div class="caixa">
       <p class="rotulo" style="color:var(--rosa);margin:0">O Mapa do Projeto</p>
       <h3>Oficina de projetos culturais para editais</h3>
@@ -435,7 +505,7 @@ body.encerrado .msg-enc{display:block}
   <div class="wrap">
     <div class="franca">
       <h3>Uma conversa franca</h3>
-      <p>Nenhuma oficina garante aprovação em edital, e a gente não vai prometer isso. A proposta é te ajudar a entender o que a chamada pede e a organizar o seu projeto pra inscrever com mais clareza.</p>
+      <p>Nenhuma oficina garante aprovação em edital, e a gente não promete isso. A proposta é te ajudar a entender a chamada e organizar o projeto.</p>
     </div>
     <div class="cabeca" style="margin-top:48px"><p class="rotulo" style="color:var(--rosa)">Perguntas frequentes</p><h2>Ainda com dúvida?</h2></div>
     <div>

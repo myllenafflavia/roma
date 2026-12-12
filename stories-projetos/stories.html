@@ -1,0 +1,79 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Stories Projetos</title>
+<style>
+@font-face{font-family:M;font-weight:500;src:url(fonts/Montserrat-Regular.ttf)}
+@font-face{font-family:M;font-weight:600;src:url(fonts/Montserrat-SemiBold.ttf)}
+@font-face{font-family:M;font-weight:700;src:url(fonts/Montserrat-Bold.ttf)}
+@font-face{font-family:M;font-weight:800;src:url(fonts/Montserrat-ExtraBold.ttf)}
+:root{--rosa:#b7336a;--vinho:#581f33;--dest:#eba6c3;--txt:#e8d9df}
+*{box-sizing:border-box;margin:0}
+body{background:#222;font-family:M,sans-serif}
+.s{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--rosa);color:#fff;margin:0 auto}
+.s.v{background:var(--vinho)}
+.pag{position:absolute;left:84px;top:150px;display:flex;gap:10px;z-index:3}
+.pag i{width:52px;height:6px;border-radius:3px;background:rgba(255,255,255,.35)}
+.pag i.on{background:#fff}
+.sem{position:absolute;opacity:.12;width:900px;right:-260px;top:-80px}
+.foto{position:absolute;left:0;right:0;top:0;height:1000px;overflow:hidden;display:none}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(88,31,51,.35) 0,rgba(88,31,51,0) 22%,rgba(88,31,51,0) 60%,var(--bg) 100%)}
+.s{--bg:var(--rosa)}.s.v{--bg:var(--vinho)}
+.s.com .foto{display:block}
+.txt{position:absolute;left:84px;right:84px;top:300px}
+.s:not(.com) .txt{top:44%;transform:translateY(-50%)}
+.s.com .txt{top:980px}
+.num{font-weight:800;font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:var(--dest)}
+h1{font-weight:800;font-size:92px;line-height:1.04;letter-spacing:-.02em;margin-top:16px}
+h2{font-weight:800;font-size:66px;line-height:1.12;letter-spacing:-.015em;margin-top:16px}
+.s.com h2{font-size:56px}
+mark{background:var(--dest);color:var(--vinho);padding:0 .14em;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+p.c{font-size:42px;line-height:1.38;font-weight:500;margin-top:36px}
+p.c b{font-weight:800}
+.s.com p.c{font-size:38px;margin-top:26px}
+.logo{height:64px;filter:brightness(0) invert(1)}
+.rod{position:absolute;left:84px;bottom:230px;font-weight:800;font-size:28px;letter-spacing:.12em;text-transform:uppercase;color:var(--dest)}
+</style></head><body>
+
+<div class="s" id="s1" data-foto="juquery.jpg">
+  <img class="sem" src="img/sementes-branco.png" alt="">
+  <div class="pag"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="foto"><img src="img/juquery.jpg" alt=""></div>
+  <div class="txt">
+    <p class="num">Projeto · Museu e websérie</p>
+    <h1>O que as obras do antigo Juquery <mark>contam sobre esse lugar?</mark></h1>
+    <p class="c">O projeto <b>Juquery por Novas Lentes</b> reuniu a digitalização de 500 obras do Museu de Arte Osório Cesar, oficinas e uma websérie documental.</p>
+  </div>
+</div>
+
+<div class="s v" id="s2" data-foto="noiva.jpg">
+  <img class="sem" src="img/sementes-branco.png" alt="">
+  <div class="pag"><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="foto"><img src="img/noiva.jpg" alt=""></div>
+  <div class="txt">
+    <p class="num">Projeto · Ópera</p>
+    <h1>A <mark>Noiva do Mar</mark></h1>
+    <h2>Uma ópera sobre Marina, uma menina criada por pescadores na Ilha de Tinharé, na Bahia.</h2>
+    <p class="c">A produção teve <b>três apresentações na cúpula do Theatro Municipal de São Paulo</b>.</p>
+  </div>
+</div>
+
+<div class="s" id="s3" data-foto="maria.jpg">
+  <img class="sem" src="img/sementes-branco.png" alt="">
+  <div class="pag"><i></i><i></i><i class="on"></i><i></i></div>
+  <div class="foto"><img src="img/maria.jpg" alt=""></div>
+  <div class="txt">
+    <p class="num">Projeto · Curta documental</p>
+    <h1>Uma das <mark>Marias</mark></h1>
+    <p class="c">Maria Hartmann trabalhou por <b>34 anos como enfermeira</b> no Hospital Psiquiátrico do Juquery.</p>
+    <p class="c" style="margin-top:24px">Neste curta documental, as lembranças dela ajudam a contar a história do hospital.</p>
+  </div>
+</div>
+
+<div class="s v" id="s4">
+  <img class="sem" src="img/sementes-branco.png" alt="" style="top:auto;bottom:-300px">
+  <div class="pag"><i></i><i></i><i></i><i class="on"></i></div>
+  <div class="txt">
+    <img class="logo" src="img/logo-rosa.svg" alt="Romã Atômica">
+    <h1 style="margin-top:50px">Veja outros trabalhos da Romã <mark>no nosso portfólio</mark></h1>
+  </div>
+</div>
+</body></html>

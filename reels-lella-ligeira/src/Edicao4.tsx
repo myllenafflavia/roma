@@ -122,42 +122,43 @@ const IDEIAS: [string, string, number][] = [
 ];
 const Ideias: React.FC = () => {
   const t = useT();
-  const fim = quando('comentários') - 0.95;
-  const op = interpolate(t, [fim, fim + 0.25], [1, 0], clamp);
+  const fimTudo = quando('comentários') - 0.9;
   return (
-    <div style={{position: 'absolute', left: 80, right: 150, top: 1100, display: 'flex', flexWrap: 'wrap', gap: '24px 16px', opacity: op}}>
+    <>
       {IDEIAS.map(([n, txt, a], i) => {
+        const fim = i < IDEIAS.length - 1 ? IDEIAS[i + 1][2] - 0.05 : fimTudo;
+        if (t < a - 0.05 || t > fim + 0.2) return null;
         const m = mola(t, a - 0.05, 10);
+        const sai = interpolate(t, [fim, fim + 0.18], [1, 0], clamp);
         return (
-          <div key={i} style={{opacity: t >= a - 0.05 ? 1 : 0, transform: `scale(${m}) rotate(${(i % 2 ? 1 : -1) * 2}deg)`, transformOrigin: 'left center'}}>
-            <Pilula bg={i % 2 ? cor.rosa : cor.branco} fg={i % 2 ? cor.branco : cor.vinho} size={40} style={{boxShadow: '0 14px 36px rgba(42,13,24,.4)', fontWeight: 900}}>
-              <span style={{width: 46, height: 46, borderRadius: 99, background: i % 2 ? cor.branco : cor.rosa, color: i % 2 ? cor.rosa : cor.branco, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 28}}>{n}</span>
+          <div key={i} style={{position: 'absolute', left: 0, right: 0, top: 292, display: 'flex', justifyContent: 'center', opacity: sai, transform: `scale(${m}) rotate(${(i % 2 ? 1 : -1) * 2}deg)`}}>
+            <Pilula bg={i % 2 ? cor.rosa : cor.branco} fg={i % 2 ? cor.branco : cor.vinho} size={52} style={{boxShadow: '0 14px 36px rgba(42,13,24,.4)', fontWeight: 900}}>
+              <span style={{width: 56, height: 56, borderRadius: 99, background: i % 2 ? cor.branco : cor.rosa, color: i % 2 ? cor.rosa : cor.branco, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 34}}>{n}</span>
               {txt}
             </Pilula>
           </div>
         );
       })}
-    </div>
+    </>
   );
 };
 
-/* ---------- chamada pros comentários ---------- */
+/* ---------- chamada pros comentários (no alto, longe do rosto) ---------- */
 const Comentarios: React.FC = () => {
   const t = useT();
   const a = quando('comentários') - 0.6;
   const m = mola(t, a, 11);
   const toque = interpolate(t, [quando('comentários') + 0.1, quando('comentários') + 0.45], [0, 1], clamp);
   return (
-    <div style={{position: 'absolute', left: 80, right: 150, top: 1100, opacity: janela(t, a, FIM_FALA + 0.1, 0.2), transform: `translateY(${(1 - m) * -60}px)`}}>
-      <Pilula bg={cor.rosa} fg={cor.branco} size={54} style={{fontWeight: 900, boxShadow: '0 16px 40px rgba(42,13,24,.4)'}}>Qual é a sua ideia?</Pilula>
-      <div style={{position: 'relative', marginTop: 22, display: 'inline-flex'}}>
-        <Pilula bg={cor.branco} fg={cor.vinho} size={42}>
-          <svg width={44} height={44} viewBox="0 0 24 24" fill="none" stroke={cor.rosa} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+    <div style={{position: 'absolute', left: 0, right: 0, top: 292, display: 'flex', justifyContent: 'center', opacity: janela(t, a, FIM_FALA + 0.1, 0.2), transform: `scale(${m})`}}>
+      <div style={{position: 'relative', display: 'inline-flex'}}>
+        <Pilula bg={cor.rosa} fg={cor.branco} size={46} style={{fontWeight: 900, boxShadow: '0 16px 40px rgba(42,13,24,.4)'}}>
+          <svg width={46} height={46} viewBox="0 0 24 24" fill="none" stroke={cor.branco} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
           </svg>
           Conta nos comentários
         </Pilula>
-        <div style={{position: 'absolute', right: 40, top: 12, width: 70, height: 70, borderRadius: 999, background: cor.vinho,
+        <div style={{position: 'absolute', right: 50, top: 12, width: 70, height: 70, borderRadius: 999, background: cor.vinho,
           opacity: toque > 0 && toque < 1 ? 0.35 : 0, transform: `scale(${0.4 + toque * 1.3})`}} />
       </div>
     </div>

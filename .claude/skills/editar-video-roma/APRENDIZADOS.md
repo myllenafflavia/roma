@@ -43,7 +43,8 @@ O b-roll do caderno não tinha voz aproveitável. Nesse caso: ritmo só com cort
 5. **Três frases ao mesmo tempo** na troca (vídeo 5). Fade de 0,12 s e início da próxima só depois do fim da anterior.
 6. **Texto afirmando mais do que o evento entrega.** Dê preferência a "entender", "começar", "primeiros passos", nunca a "garantir", "resolver" ou "organizar em 4 horas".
 7. **Arquivos pesados no git.** Vídeos renderizados e `public/edicaoN/` entram no `.gitignore`. Entregue o MP4 pelo envio de arquivo.
-8. **Renderização longa.** ~10 s de render por segundo de vídeo com `--concurrency=3`. Rode em segundo plano e avise.
+8. **Renderização longa no Remotion.** ~10 s de render por segundo de vídeo com `--concurrency=3` (o vídeo 6, de 43 s, levou uns 8 minutos). O mesmo vídeo montado só com ffmpeg (`scripts/montar_rapido.py`, zoom por corte, legendas, efeitos e cartão) saiu em ~20 s. O caminho rápido não tem etiquetas animadas nem barra de progresso. Prefira-o e use o Remotion só quando precisar desses gráficos.
+9. **Análise crítica.** `scripts/analisar.py` no vídeo 6 achou 18 frases repetidas (várias tomadas dos itens 3 e 5), 2 muletas e 14 pausas longas. O usuário quer que eu corte tudo isso sem pedir.
 
 ## O que eu não consigo conferir
 Só vejo quadros soltos, não o vídeo rodando nem o som. Diga isso ao usuário. Itens que merecem olhar humano: sincronia fina da legenda, volume dos efeitos, ritmo geral.

@@ -18,15 +18,45 @@ Companhia de teatro e produtora cultural, fundada por Amara Hartmann e Paloma Ro
 - O usuário prefere que eu faça sem pedir confirmação. Decida, entregue e **liste as suposições no fim**.
 - Não faça PR a menos que peçam. Desenvolva e envie só na branch indicada pela sessão.
 
+## Prioridades em toda edição
+1. **Olhar crítico.** Eu sou o editor: não entrego só o que foi gravado. Analise o material e **tire tudo que não ajuda**.
+2. **Dinâmico.** O vídeo precisa ter ritmo do começo ao fim.
+3. **Rápido.** Edite e renderize no menor tempo possível (veja "Velocidade").
+
+## Análise crítica (faça antes de cortar)
+Rode `python3 -I scripts/analisar.py palavras.json` e leia o relatório junto com a grade de quadros. Depois decida, e **remova**:
+- **Palavras repetidas em sequência** ("você você tem") e gagueira: corte a primeira.
+- **Muletas** ("é", "hum", "tipo", "né"), a menos que sejam parte da graça.
+- **Frases repetidas = várias tomadas do mesmo trecho.** Fique com a melhor (em geral a última, a que saiu sem tropeço) e jogue as outras fora.
+- **Recomeços e erros**, sempre.
+- **Tempo morto**: antes da primeira palavra, depois da última e pausas acima de ~0,55 s (deixe até 0,5 s só quando for tempo cômico).
+- **Trechos que não acrescentam** (explicação repetida, enrolação, tomada em que a pessoa olha para fora, mexe no cabelo ou fala com quem está fora de quadro), mesmo que a fala esteja correta.
+- **Gancho nos primeiros 2 s.** Se o começo for lento, abra com a frase mais forte (ou reordene) e corte a saudação longa.
+- **Duração enxuta.** Reel de fala: em geral 20 a 45 s. Se o corte final passar de 45 s, procure o que mais dá para tirar.
+No fim, diga ao usuário **o que cortei e por quê** (uma linha por grupo: tomadas descartadas, erros, pausas).
+
+## Deixar dinâmico
+- Um corte novo a cada 2 a 4 s, com **zoom diferente** (1.0, 1.08, 1.03, 1.12…).
+- Legenda palavra a palavra, com palavra forte em destaque.
+- Uma etiqueta ou frase curta no alto quando entra um assunto novo, uma por vez.
+- Efeitos sonoros curtos nas trocas e nas entradas de texto.
+- Nunca deixe uma imagem parada e sem mudança por mais de ~3 s.
+
+## Velocidade (o mais rápido possível)
+- **Por padrão, use o caminho rápido** `scripts/montar_rapido.py` (só ffmpeg): corta, dá zoom por corte, queima legendas, mixa efeitos e acrescenta o cartão final. Num teste, o vídeo de 43 s saiu em **cerca de 20 s**, contra uns 8 minutos no Remotion.
+- **Use o Remotion só quando o vídeo pedir gráficos que o ffmpeg não faz**: etiquetas animadas com mola, balões, vários elementos coordenados. Mesmo assim: `--concurrency=4`, `--crf=21`, e evite o grão (o filtro de ruído SVG é o trecho mais pesado; não medi quanto).
+- Reduza o 4K uma vez só e trabalhe sempre no arquivo reduzido. Rode o que for demorado em segundo plano e avise.
+- Não gere quadros de conferência além dos necessários (6 a 8). Faça tudo numa passada: analisar, cortar, montar, conferir quadros, entregar.
+
 ## Passo a passo
 1. **Inspecionar.** `ffprobe` (duração, rotação, resolução, áudio) e `ffmpeg -af volumedetect`. Gere uma grade de quadros (1 por 2 s) e olhe. Vídeos do usuário costumam vir em 4K HEVC com `rotation=-90`.
 2. **Reduzir.** `scripts/reduzir_4k.sh in.mov meio.mp4`. Faça isso uma única vez. Cortar vários trechos direto do 4K derruba o ffmpeg por falta de memória.
 3. **Transcrever (se tiver fala).** `python3 -I scripts/transcrever.py video palavras.json`. Não chame `transcribe(caminho)`: falha com o pacote `av` 19. O script já passa o áudio como array. A transcrição erra palavras (ex.: "coros" no lugar de "custos"): confira com o que a pessoa disse e corrija no JSON. Sem fala útil, siga só com efeitos sonoros.
-4. **Escolher tomadas e cortar.** Quando há várias tomadas do mesmo trecho, fique com a mais limpa. Corte erros, recomeços e pausas acima de ~0,55 s (deixe até meio segundo para o tempo cômico). Modelo pronto: `reels-lella-ligeira/edicao-scripts/video6/cortes_base7.py` (detecta silêncio, remapeia as palavras e gera `base.mp4`, `voz.wav` e o JSON da edição).
-5. **Montar no Remotion.** Copie a edição mais recente (`src/Edicao6.tsx` com `src/edicao6.json`) para `EdicaoN.tsx`, registre em `src/Root.tsx` e adapte: zoom diferente a cada corte, legendas palavra a palavra com destaque nas palavras fortes, barra de progresso fina no topo, grão, efeitos de `public/sfx/`, cartão final da marca.
-6. **Conferir antes de renderizar.** `npx remotion still src/index.ts EdicaoN saida.png --frame=N` em 8 a 10 quadros: início, cada texto na tela, troca de texto e cartão final. Veja se há texto sobre o rosto, duas frases ao mesmo tempo, palavra errada ou legenda cortada.
-7. **Renderizar.** `npx remotion render src/index.ts EdicaoN entregas/nome.mp4 --concurrency=3 --crf=21`. Leva cerca de 10 s por segundo de vídeo: rode em segundo plano e avise o usuário.
-8. **Entregar.** Commit e push, envie o MP4 com SendUserFile e escreva a resposta (veja abaixo).
+4. **Analisar com olhar crítico** (seção acima) e **decidir os trechos que ficam**.
+5. **Cortar.** Modelo pronto: `reels-lella-ligeira/edicao-scripts/video6/cortes_base7.py`: ajuste a lista `RANGES` com os trechos escolhidos. Ele detecta silêncio, remapeia as palavras e gera `base.mp4`, `voz.wav` e o JSON da edição (`cortes`, `palavras`, `duracao`).
+6. **Montar.** Caminho rápido: `python3 -I scripts/montar_rapido.py base.mp4 edicao.json voz.wav saida.mp4 --fortes palavra1,palavra2 --cartao "Frase final"`. Caminho Remotion: copie `src/Edicao6.tsx` para `EdicaoN.tsx`, registre em `src/Root.tsx` e adapte.
+7. **Conferir.** Extraia 6 a 8 quadros (`ffmpeg -ss T -i saida.mp4 -frames:v 1`; no Remotion, `remotion still`): início, trocas de texto, uma legenda de destaque e o cartão final. Veja texto sobre o rosto, duas frases ao mesmo tempo, palavra errada ou legenda cortada.
+8. **Entregar.** Commit e push do código, envie o MP4 com SendUserFile e escreva a resposta (veja abaixo).
 
 ## Layout e marca
 - Cores: rosa `#b7336a`, malva `#a77f90`, vinho `#581f33`, ameixa `#72435b`, suave `#f6eef1`, destaque `#eba6c3`, texto suave `#e8d9df`. Já em `src/marca.ts`. Fonte Montserrat (Black/ExtraBold/Bold), em `public/fonts/`.
@@ -45,7 +75,7 @@ Companhia de teatro e produtora cultural, fundada por Amara Hartmann e Paloma Ro
 Veja `banco-de-imagens/README.md`: logos, símbolos e fotos já organizados, com o que cada um mostra e as restrições (a foto retrato da Amara tem patrocinadores no fundo; o Lella Ligeira não foi aprovado em edital). Use esse banco antes de pedir imagem ao usuário. Se o vídeo precisar de foto que não existe, diga qual falta.
 
 ## Como responder ao usuário
-Em prosa, em português, sem travessão. Diga o que foi feito, os textos que eu escrevi, **as suposições** e o que **não** conferi (em geral, o vídeo final inteiro: só vejo quadros soltos). Ofereça trocar texto, duração, música e chamada final.
+Em prosa, em português, sem travessão. Diga o que foi feito, **o que cortei e por quê**, os textos que eu escrevi, **as suposições** e o que **não** conferi (em geral, o vídeo final inteiro: só vejo quadros soltos). Ofereça trocar texto, duração, música e chamada final.
 
 ## Armadilhas já ocorridas
 - Balões e legendas sobre o rosto (vídeo 4): corrigido ao mover tudo para o alto.

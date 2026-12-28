@@ -35,7 +35,7 @@ Volumes que usei: 0.2 a 0.45, sempre abaixo da voz.
 ## Vídeo sem fala
 O b-roll do caderno não tinha voz aproveitável. Nesse caso: ritmo só com cortes e zoom, frases curtas no alto contando uma mini história (problema, virada, chamada), barra de progresso, SFX e cartão final. Avise que o áudio original é só ambiente.
 
-## Erros que já aconteci e como evitar
+## Erros que já aconteceram e como evitar
 1. **ffmpeg morto por memória** ao cortar 10 trechos direto do 4K HEVC. Reduza para 1080×1920 uma vez e corte do arquivo reduzido.
 2. **Whisper falha** (`metadata_errors`) com `transcribe(caminho)`. Passe o áudio como array float32 (`scripts/transcrever.py`).
 3. **Transcrição com erro** ("coros" por "custos"). Revise o JSON de palavras antes de renderizar.

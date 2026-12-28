@@ -36,6 +36,11 @@ Companhia de teatro e produtora cultural, fundada por Amara Hartmann e Paloma Ro
 - Cartão final: fundo vinho, caixa branca com o logo (`logo-rosa.svg`), frase de fechamento e chamada ("Segue a Romã Atômica", ou "Inscrições no link da bio" para o workshop). Marca d'água de sementes brancas em opacidade ~.15.
 - Para workshop, use "Workshop ao vivo · 30/01 · 13h às 17h". Não coloque preço nem desconto em vídeo.
 
+## Leia também
+- `IDENTIDADE-VISUAL.md`: cores, fontes, componentes, formatos e tom de voz da Romã.
+- `APRENDIZADOS.md`: histórico das edições, receitas que funcionaram, efeitos sonoros e erros já cometidos.
+- `modelo/Edicao-modelo.tsx.txt` e `modelo/marca.ts.txt`: cópia da Edição 6 e dos tokens da marca, como ponto de partida (renomeie para `.tsx` e `.ts` dentro de `src/`).
+
 ## Banco de imagens
 Veja `banco-de-imagens/README.md`: logos, símbolos e fotos já organizados, com o que cada um mostra e as restrições (a foto retrato da Amara tem patrocinadores no fundo; o Lella Ligeira não foi aprovado em edital). Use esse banco antes de pedir imagem ao usuário. Se o vídeo precisar de foto que não existe, diga qual falta.
 

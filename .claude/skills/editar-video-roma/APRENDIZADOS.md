@@ -54,3 +54,10 @@ Só vejo quadros soltos, não o vídeo rodando nem o som. Diga isso ao usuário.
 - Aprova por iteração: entrega, ele comenta, eu ajusto. Quando disse "faça sem me pedir nada", é para decidir sozinho e avisar as suposições depois.
 - Corrige o que soa errado para a marca (ex.: "turma piloto não pega bem", "não prometa o que não pode cumprir"). Guarde essas correções como regra.
 - Publica as páginas sozinho no Netlify gratuito e hospeda imagens na Hotmart. O checkout do workshop é Hotmart.
+
+## Correções do vídeo 6 (feedback do usuário)
+O usuário apontou três falhas na primeira versão do vídeo 6. Todas vieram de eu não ter analisado com olhar crítico:
+1. **~1 s de respiro no começo.** Os tempos do Whisper puseram a primeira palavra 0,8 s antes da fala real. Corrigi apertando as bordas de cada trecho pela energia do áudio.
+2. **"Um, um" duplicado.** Ela falou "um" duas vezes (recomeço) e o Whisper só transcreveu uma. Achei ao transcrever de novo o áudio cortado. O primeiro "um" foi descartado.
+3. **Vídeo não centralizado.** O rosto ficava em x ≈ 0,35 a 0,41 (esquerda). Passei a detectar o rosto e refazer o recorte centrado a partir do 4K (`reenquadrar.py`), com mais espaço acima da cabeça para os textos.
+Lição: antes de entregar, confira o **primeiro segundo**, as **juntas entre cortes** e o **enquadramento** em todos os cortes, não só os quadros do meio.

@@ -24,7 +24,7 @@ const DESTAQUES = new Set(['cultura', 'ideia', 'orçamento', 'edital', 'custos',
 const limpa = (s: string) => s.toLowerCase().replace(/[^\p{L}\d]/gu, '');
 
 /* ---------- vídeo: zoom diferente a cada corte, punch-in na entrada e pulso nas palavras-chave ---------- */
-const NIVEIS = [1.0, 1.08, 1.03, 1.12, 1.02, 1.07];
+const NIVEIS = [1.0, 1.05, 1.02, 1.07, 1.01, 1.04]; // o enquadramento centrado no rosto já vem no vídeo-base; aqui só variações leves
 const Base: React.FC = () => {
   const t = useT();
   const i = Math.max(0, E.cortes.findIndex((c, k) => t >= c.ini && (k === E.cortes.length - 1 || t < E.cortes[k + 1].ini)));

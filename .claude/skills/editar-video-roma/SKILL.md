@@ -29,11 +29,15 @@ Rode `python3 -I scripts/analisar.py palavras.json` e leia o relatório junto co
 - **Muletas** ("é", "hum", "tipo", "né"), a menos que sejam parte da graça.
 - **Frases repetidas = várias tomadas do mesmo trecho.** Fique com a melhor (em geral a última, a que saiu sem tropeço) e jogue as outras fora.
 - **Recomeços e erros**, sempre.
-- **Tempo morto**: antes da primeira palavra, depois da última e pausas acima de ~0,55 s (deixe até 0,5 s só quando for tempo cômico).
+- **Tempo morto**: antes da primeira palavra, depois da última e pausas acima de ~0,55 s (deixe até 0,5 s só quando for tempo cômico). **Não confie nos tempos do Whisper para o começo e o fim de cada trecho**: ele erra por até ~0,8 s. Aperte as bordas pelo som real (energia do áudio), como faz `cortes_base7.py` (função `aperta`). O vídeo precisa começar já com a pessoa falando: no máximo ~0,1 s antes da primeira palavra.
+- **Palavras que o Whisper não transcreveu.** Ele costuma ignorar "um", "é" e murmúrios curtos. Por isso o relatório não acha tudo: **ouça os trechos suspeitos transcrevendo de novo o áudio já cortado** (`voz.wav`, com `condition_on_previous_text=False` e `initial_prompt` com a lista esperada, como "um, dois, três") e confira se aparece palavra duplicada ("um, um"). Se aparecer, descarte o pedaço duplicado (`DESCARTAR` em `cortes_base7.py`).
 - **Trechos que não acrescentam** (explicação repetida, enrolação, tomada em que a pessoa olha para fora, mexe no cabelo ou fala com quem está fora de quadro), mesmo que a fala esteja correta.
 - **Gancho nos primeiros 2 s.** Se o começo for lento, abra com a frase mais forte (ou reordene) e corte a saudação longa.
 - **Duração enxuta.** Reel de fala: em geral 20 a 45 s. Se o corte final passar de 45 s, procure o que mais dá para tirar.
 No fim, diga ao usuário **o que cortei e por quê** (uma linha por grupo: tomadas descartadas, erros, pausas).
+
+## Enquadramento: centralizar a pessoa
+Quem grava em casa raramente fica no centro. **Sempre centralize o rosto** (e deixe espaço acima da cabeça para os textos, ~300 a 450 px). Rode `scripts/reenquadrar.py original.MOV base.mp4 edicao.json pasta_saida 1.25`: detecta o rosto em cada corte e refaz o corte a partir do 4K original com um recorte de 1,25x centrado no rosto (nítido, sem esticar o 1080p). No Remotion, depois disso use só variações leves de zoom por cima (1.0 a 1.07). No caminho rápido, o `montar_rapido.py` deve receber o vídeo já reenquadrado.
 
 ## Deixar dinâmico
 - Um corte novo a cada 2 a 4 s, com **zoom diferente** (1.0, 1.08, 1.03, 1.12…).
@@ -53,7 +57,7 @@ No fim, diga ao usuário **o que cortei e por quê** (uma linha por grupo: tomad
 2. **Reduzir.** `scripts/reduzir_4k.sh in.mov meio.mp4`. Faça isso uma única vez. Cortar vários trechos direto do 4K derruba o ffmpeg por falta de memória.
 3. **Transcrever (se tiver fala).** `python3 -I scripts/transcrever.py video palavras.json`. Não chame `transcribe(caminho)`: falha com o pacote `av` 19. O script já passa o áudio como array. A transcrição erra palavras (ex.: "coros" no lugar de "custos"): confira com o que a pessoa disse e corrija no JSON. Sem fala útil, siga só com efeitos sonoros.
 4. **Analisar com olhar crítico** (seção acima) e **decidir os trechos que ficam**.
-5. **Cortar.** Modelo pronto: `reels-lella-ligeira/edicao-scripts/video6/cortes_base7.py`: ajuste a lista `RANGES` com os trechos escolhidos. Ele detecta silêncio, remapeia as palavras e gera `base.mp4`, `voz.wav` e o JSON da edição (`cortes`, `palavras`, `duracao`).
+5. **Cortar e centralizar.** Modelo pronto: `reels-lella-ligeira/edicao-scripts/video6/cortes_base7.py`: ajuste a lista `RANGES` com os trechos escolhidos. Ele detecta silêncio, aperta as bordas pelo som, remapeia as palavras e gera `base.mp4`, `voz.wav` e o JSON da edição (`cortes`, `palavras`, `duracao`). Em seguida rode `scripts/reenquadrar.py` (acima) para centralizar a pessoa.
 6. **Montar.** Caminho rápido: `python3 -I scripts/montar_rapido.py base.mp4 edicao.json voz.wav saida.mp4 --fortes palavra1,palavra2 --cartao "Frase final"`. Caminho Remotion: copie `src/Edicao6.tsx` para `EdicaoN.tsx`, registre em `src/Root.tsx` e adapte.
 7. **Conferir.** Extraia 6 a 8 quadros (`ffmpeg -ss T -i saida.mp4 -frames:v 1`; no Remotion, `remotion still`): início, trocas de texto, uma legenda de destaque e o cartão final. Veja texto sobre o rosto, duas frases ao mesmo tempo, palavra errada ou legenda cortada.
 8. **Entregar.** Commit e push do código, envie o MP4 com SendUserFile e escreva a resposta (veja abaixo).
